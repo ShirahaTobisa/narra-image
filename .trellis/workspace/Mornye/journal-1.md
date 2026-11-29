@@ -285,3 +285,25 @@ Seedream 网页实测 17 秒生成 1024×1024 图片，加载和时间戳下载�
 ### Status
 
 [OK] **Completed**
+
+
+## Session 14: H3 长等待与视频历史找回
+
+**Date**: 2026-11-30
+**Task**: H3 长等待与视频历史找回
+**Branch**: `fix/site-stability`
+
+### Summary
+
+修复 H3 3 小时执行、24 小时队列和视频长轮询；历史显示提示词时间状态；补回上游已完成旧结果并保留退款。代码已部署、播放与历史入口验证通过，下载由用户确认可用。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `36b085b` | (see git log) |
+| `d8cf059` | (see git log) |
+
+### Status
+
+[OK] **Completed**
