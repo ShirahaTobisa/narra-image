@@ -9,6 +9,7 @@ import {
 } from "@/lib/generation/contracts";
 
 const STALE_PENDING_JOB_AGE_MS = 30 * 60 * 1000;
+const H3_PENDING_JOB_AGE_MS = 24 * 60 * 60 * 1000;
 const STALE_PENDING_MESSAGE = "生成任务超时未完成。";
 
 type FailGenerationJobInput = {
@@ -198,14 +199,19 @@ export async function failStalePendingGenerationJobs({
   userId,
 }: CleanupStalePendingJobsInput = {}) {
   const cutoff = new Date(now.getTime() - olderThanMs);
+  const h3Cutoff = new Date(now.getTime() - Math.max(olderThanMs, H3_PENDING_JOB_AGE_MS));
+  const pendingAge = {
+    OR: [
+      { model: "h3", createdAt: { lt: h3Cutoff } },
+      { model: { not: "h3" }, createdAt: { lt: cutoff } },
+    ],
+  };
   const staleJobs = await db.generationJob.findMany({
     where: {
       OR: [
         {
           contractVersion: { lt: 1 },
-          createdAt: {
-            lt: cutoff,
-          },
+          ...pendingAge,
           status: GenerationStatus.PENDING,
         },
         {
@@ -218,9 +224,7 @@ export async function failStalePendingGenerationJobs({
         {
           attemptCount: 0,
           contractVersion: { gte: 1 },
-          createdAt: {
-            lt: cutoff,
-          },
+          ...pendingAge,
           handoffState: "NOT_STARTED",
           nextAttemptAt: null,
           status: GenerationStatus.PENDING,
@@ -230,6 +234,7 @@ export async function failStalePendingGenerationJobs({
     },
     select: {
       id: true,
+      model: true,
       status: true,
     },
     orderBy: {
@@ -243,7 +248,7 @@ export async function failStalePendingGenerationJobs({
       failGenerationJobAndRefund({
         allowedStatuses: [job.status],
         ...(job.status === GenerationStatus.PENDING
-          ? { createdBefore: cutoff }
+          ? { createdBefore: job.model === "h3" ? h3Cutoff : cutoff }
           : { lockedBefore: cutoff }),
         errorCode: "MAX_ATTEMPTS_EXHAUSTED",
         errorMessage: STALE_PENDING_MESSAGE,

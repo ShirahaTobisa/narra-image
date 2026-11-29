@@ -6,7 +6,7 @@ export function VideoGeneratingProgress() {
       <Loader2 aria-hidden className="size-10 animate-spin text-[var(--accent)]" />
       <p className="text-sm">视频正在排队或生成中，请稍候…</p>
       <p className="text-xs text-white/60">排队较多时等待时间会延长，完成后会自动更新。</p>
-      <p className="text-xs text-white/50">可以离开此页面，稍后从历史记录查看结果。</p>
+      <p className="text-xs text-white/50">任务已保存到账号，可以离开页面，稍后在下方“我的视频”历史记录查看。</p>
     </div>
   );
 }

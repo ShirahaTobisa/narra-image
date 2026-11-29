@@ -1,9 +1,12 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import Link from "next/link";
 
 import type { GenerationItem } from "@/components/create/types";
+import { cn } from "@/lib/utils";
+
+import { VIDEO_HISTORY_TIME_FORMATTER, VIDEO_STATUS_LABELS } from "../constants";
 
 type VideoHistoryRailProps = {
   generations: GenerationItem[];
@@ -12,44 +15,47 @@ type VideoHistoryRailProps = {
 };
 
 export function VideoHistoryRail({ generations, selectedId, onSelect }: VideoHistoryRailProps) {
-  if (generations.length === 0) {
-    return (
-      <div className="flex h-28 shrink-0 items-center justify-center border-t border-[var(--line)]/60 bg-[#f6efe6]/82 text-xs text-[var(--ink-soft)]/70">
-        历史视频会显示在这里
-      </div>
-    );
-  }
-
   return (
-    <div className="shrink-0 border-t border-[var(--line)]/60 bg-[#f6efe6]/82 px-4 py-3 backdrop-blur-md">
+    <section id="video-history" aria-labelledby="video-history-title" className="shrink-0 border-t border-[var(--line)]/60 bg-[#f6efe6]/82 px-4 py-3 backdrop-blur-md">
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <h2 id="video-history-title" className="text-sm font-semibold text-[var(--ink)]">我的视频</h2>
+        <Link href="/works#my-videos" className="text-xs font-medium text-[var(--accent)] hover:underline">查看视频作品</Link>
+      </div>
+      <p className="mb-3 text-xs text-[var(--ink-soft)]">任务会保存在当前账号，重新登录后可回来查看。成片可用 3 天，请及时下载。</p>
       <div className="premium-scrollbar flex gap-3 overflow-x-auto pb-1">
+        {generations.length === 0 && <p className="py-4 text-xs text-[var(--ink-soft)]/70">还没有视频记录，生成后会显示在这里。</p>}
         {generations.map((generation) => {
           const video = generation.videos?.[0];
-          const isSelected = generation.id === selectedId;
           return (
             <button
               key={generation.id}
               type="button"
               onClick={() => onSelect(generation.id)}
               title={generation.prompt}
-              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 bg-[#cfc6b8] transition ${
-                isSelected ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line)]"
-              }`}
+              aria-pressed={generation.id === selectedId}
+              className={cn("flex w-64 shrink-0 overflow-hidden rounded-lg border-2 bg-white/65 text-left transition",
+                generation.id === selectedId ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line)]")}
             >
-              {video?.posterUrl ? (
-                <img src={video.posterUrl} alt="视频封面" className="size-full object-cover" loading="lazy" />
-              ) : video ? (
-                <video src={video.url} muted playsInline className="size-full object-cover" />
-              ) : null}
-              <span className="absolute bottom-0.5 right-0.5">
-                {generation.status === "succeeded" && <CheckCircle2 className="size-4 text-emerald-500" />}
-                {generation.status === "pending" && <Loader2 className="size-4 animate-spin text-amber-500" />}
-                {generation.status === "failed" && <XCircle className="size-4 text-rose-500" />}
+              <span className="w-20 shrink-0 bg-[#cfc6b8]">
+                {video?.posterUrl ? (
+                  <img src={video.posterUrl} alt="" className="size-full object-cover" loading="lazy" />
+                ) : video ? (
+                  <video src={video.url} muted playsInline preload="metadata" className="size-full object-cover" />
+                ) : null}
+              </span>
+              <span className="min-w-0 flex-1 px-3 py-2">
+                <span className="line-clamp-2 text-xs font-medium text-[var(--ink)]">{generation.prompt}</span>
+                <time dateTime={generation.createdAt} className="mt-1 block text-[11px] text-[var(--ink-soft)]">{VIDEO_HISTORY_TIME_FORMATTER.format(new Date(generation.createdAt))} UTC+9</time>
+                <span className={cn("mt-1 block text-[11px]", {
+                  "text-amber-700": generation.status === "pending",
+                  "text-emerald-700": generation.status === "succeeded",
+                  "text-rose-700": generation.status === "failed",
+                })}>{VIDEO_STATUS_LABELS[generation.status]}</span>
               </span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

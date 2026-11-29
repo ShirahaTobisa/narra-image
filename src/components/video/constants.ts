@@ -1,5 +1,20 @@
 import type { VideoAspectRatio, VideoResolution } from "./types";
+import type { GenerationItem } from "@/components/create/types";
 import { getDedicatedModelLimits } from "@/lib/generation/model-limits";
+
+// 约 30 小时的前台轮询，覆盖 H3 最长 24 小时排队和 3 小时执行。
+export const VIDEO_POLL_DELAYS_MS = [5000, 10000, 15000, 30000] as const;
+export const VIDEO_POLL_MAX_ATTEMPTS = 3600;
+
+export const VIDEO_HISTORY_TIME_FORMATTER = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Tokyo", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+});
+
+export const VIDEO_STATUS_LABELS: Record<GenerationItem["status"], string> = {
+  pending: "排队或生成中",
+  succeeded: "已完成",
+  failed: "生成失败",
+};
 
 export const VIDEO_DURATION_OPTIONS: Array<{ label: string; value: number }> = [
   { label: "4 秒", value: 4 },

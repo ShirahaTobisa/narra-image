@@ -656,8 +656,8 @@ func (w *Worker) processJob(parent context.Context, job GenerationJob) {
 
 	jobTimeout := w.cfg.JobTimeout
 	if strings.TrimSpace(job.Model) == h3Model {
-		// H3 queues can exceed the normal image deadline; its client allows 90 minutes.
-		jobTimeout = max(jobTimeout, 90*time.Minute)
+		// H3 may take two hours; leave room for polling and result delivery.
+		jobTimeout = max(jobTimeout, 3*time.Hour)
 	}
 	ctx, cancel := context.WithTimeout(parent, jobTimeout)
 	defer cancel()

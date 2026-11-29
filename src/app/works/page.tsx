@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import { db } from "@/lib/db";
 import { SiteHeader } from "@/components/marketing/site-header";
@@ -82,10 +83,14 @@ export default async function WorksPage() {
           initialCursor={initialPage.nextCursor}
         />
 
-        <div className="mt-10">
-          <h2 className="mb-4 text-2xl font-semibold text-[var(--ink)]">我的视频</h2>
+        <section id="my-videos" className="mt-10 scroll-mt-24" aria-labelledby="my-videos-title">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="my-videos-title" className="text-2xl font-semibold text-[var(--ink)]">我的视频</h2>
+            <Link href="/video#video-history" className="text-sm font-medium text-[var(--accent)] hover:underline">查看生成记录与下载</Link>
+          </div>
+          <p className="mb-4 text-sm text-[var(--ink-soft)]">成片可用 3 天，请及时下载。排队中或失败的任务可在视频页查看。</p>
           <VideoWorksSection initialVideos={myVideos.map((video) => ({ id: video.id, showcaseStatus: video.showcaseStatus, ...presentGeneratedVideo(video, video.job.model) }))} />
-        </div>
+        </section>
       </section>
     </main>
   );

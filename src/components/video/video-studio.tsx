@@ -17,14 +17,14 @@ import {
   type TurnstileWidgetHandle,
 } from "@/components/auth/turnstile-widget";
 
-import { getVideoDurationOptions, getVideoResolutionOptions, resolveVideoSize } from "./constants";
+import { getVideoDurationOptions, getVideoResolutionOptions, resolveVideoSize, VIDEO_POLL_DELAYS_MS, VIDEO_POLL_MAX_ATTEMPTS } from "./constants";
 import type { VideoAspectRatio, VideoChannelInfo, VideoReferenceImage, VideoResolution } from "./types";
 import { VideoComposer } from "./parts/video-composer";
 import { VideoStage } from "./parts/video-stage";
 import { VideoHistoryRail } from "./parts/video-history-rail";
 
 type VideoStudioProps = {
-  currentUser: ViewerUser;
+  currentUser: (NonNullable<ViewerUser> & { id: string }) | null;
   initialGenerations?: GenerationItem[];
   channels?: VideoChannelInfo[];
   turnstile?: StudioTurnstile | null;
@@ -90,7 +90,10 @@ export function VideoStudio({
       router.refresh();
     }
   }, [router]);
-  useImagePoller({ generations, onUpdate: handlePollerUpdate });
+  useImagePoller({
+    generations, onUpdate: handlePollerUpdate, ownerId: currentUser?.id,
+    delaysMs: VIDEO_POLL_DELAYS_MS, maxAttempts: VIDEO_POLL_MAX_ATTEMPTS,
+  });
 
   const selectedGeneration = useMemo(
     () => generations.find((g) => g.id === selectedId) ?? generations[0] ?? null,

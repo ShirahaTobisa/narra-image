@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
+import { useImagePoller } from "@/components/create/hooks/use-image-poller";
+import { VIDEO_POLL_DELAYS_MS, VIDEO_POLL_MAX_ATTEMPTS } from "@/components/video/constants";
 import { VideoStudio } from "@/components/video/video-studio";
 import { conversationGeneration } from "./helpers/conversation-fixtures";
 
@@ -7,7 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 vi.mock("@/components/create/hooks/use-image-poller", () => ({ useImagePoller: vi.fn() }));
 
 const channels = [{ id: "", name: "平台渠道", videoCreditCost: 23, defaultModel: "sora-2", models: ["sora-2", "gpt-image-2", "seedream-5-5", "h3", "*"] }];
-const viewer = { credits: 100, role: "user" as const };
+const viewer = { id: "video_owner", credits: 100, role: "user" as const };
 const generated = () => conversationGeneration("video", "conversation_a", { generationType: "text_to_video", model: "h3", status: "pending" });
 const selection = (name: string) => screen.getByRole("combobox", { name });
 
@@ -21,6 +23,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("video studio model capabilities", () => {
+  it("restores account history with long polling and opens the completed video", () => {
+    const pending = generated();
+    const { container } = render(<VideoStudio currentUser={viewer} channels={channels} initialGenerations={[pending]} />);
+    expect(screen.getByRole("button", { name: /prompt video.*排队或生成中/ })).toHaveAttribute("aria-pressed", "true");
+    const options = vi.mocked(useImagePoller).mock.lastCall![0];
+    expect(options).toMatchObject({ ownerId: viewer.id, delaysMs: VIDEO_POLL_DELAYS_MS, maxAttempts: VIDEO_POLL_MAX_ATTEMPTS });
+    act(() => options.onUpdate({ ...pending, status: "succeeded", videos: [{ id: "video_done", url: "/api/videos/video_done/content" }] }));
+    expect(screen.getByRole("button", { name: /prompt video.*已完成/ })).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector("video[controls]")).toHaveAttribute("src", "/api/videos/video_done/content");
+  });
+
   it("shows the selected model's configured price instead of the first channel's price", async () => {
     render(<VideoStudio currentUser={viewer} channels={[{ ...channels[0], videoCreditCosts: { "sora-2": 23, h3: 61 } }]} />);
     expect(screen.getByRole("button", { name: "生成视频（23 积分）" })).toBeInTheDocument();

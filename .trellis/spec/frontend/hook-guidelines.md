@@ -54,6 +54,8 @@ useEffect(() => {
 - 用 `setTimeout` + 退避延时替代固定 `setInterval`，避免后台浏览器节流造成重试堆积。
 - 标签页隐藏时挂起轮询，可见时立即补拉（`visibilitychange` 处理），恢复前台后对仍 pending 的任务立即拉一次。
 - 命中终态（succeeded/failed）即停止；超过最大尝试次数兜底放弃。
+- `useImagePoller({ generations, onUpdate, ownerId, delaysMs?, maxAttempts? })` 默认保留图片 200 次预算。视频传稳定的 `VIDEO_POLL_DELAYS_MS=[5000,10000,15000,30000]`、`VIDEO_POLL_MAX_ATTEMPTS=3600`，约覆盖 30 小时前台等待；必须传当前账号 ID。不能在 render 内新建 delays 数组导致重建轮询，也不能扩大所有图片的默认预算。
+- 长视频回归覆盖 2 小时/27 小时后仍更新、图片默认上限、账号 A→B→A 时丢弃旧响应；后台暂停、AbortController 和请求身份校验必须保留。
 
 ```ts
 const POLL_DELAYS_MS = [1_000, 2_000, 4_000, 8_000];

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { isValidElement } from "react";
 
 const mocks = vi.hoisted(() => ({ videos: vi.fn(), video: vi.fn(), jobs: vi.fn(), job: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: {
@@ -52,7 +53,7 @@ function generation() {
   };
 }
 function expectPrivate(output: unknown) {
-  const json = JSON.stringify(output);
+  const json = JSON.stringify(output, (_key, value: unknown) => isValidElement(value) ? value.props : value);
   expect(json).toContain("/api/videos/video_1/content");
   expect(json).not.toMatch(/h3\.coolhs\.com|secret-channel-key|secret-cdn-token/);
 }

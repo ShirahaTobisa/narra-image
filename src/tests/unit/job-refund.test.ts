@@ -289,6 +289,12 @@ describe("生成任务失败退款", () => {
 
   it("只清理 legacy 超时任务和从未 claim 的 v1 PENDING", async () => {
     const now = new Date("2026-05-05T12:00:00.000Z");
+    const pendingAge = {
+      OR: [
+        { model: "h3", createdAt: { lt: new Date("2026-05-04T12:00:00.000Z") } },
+        { model: { not: "h3" }, createdAt: { lt: new Date("2026-05-05T11:59:00.000Z") } },
+      ],
+    };
     mockFindMany.mockResolvedValue([
       { id: "job_stale", status: GenerationStatus.PENDING },
     ]);
@@ -313,9 +319,7 @@ describe("生成任务失败退款", () => {
         OR: [
           {
             contractVersion: { lt: 1 },
-            createdAt: {
-              lt: new Date("2026-05-05T11:59:00.000Z"),
-            },
+            ...pendingAge,
             status: GenerationStatus.PENDING,
           },
           {
@@ -328,9 +332,7 @@ describe("生成任务失败退款", () => {
           {
             attemptCount: 0,
             contractVersion: { gte: 1 },
-            createdAt: {
-              lt: new Date("2026-05-05T11:59:00.000Z"),
-            },
+            ...pendingAge,
             handoffState: "NOT_STARTED",
             nextAttemptAt: null,
             status: GenerationStatus.PENDING,
@@ -340,6 +342,7 @@ describe("生成任务失败退款", () => {
       },
       select: {
         id: true,
+        model: true,
         status: true,
       },
       orderBy: {

@@ -92,6 +92,44 @@ INSERT INTO "GenerationJob" (
     expect(result.rows[0]).toEqual({ contractVersion: 0, handoffState: null });
   });
 
+  it("H3 长队列保留到 24 小时，图片与失去心跳任务仍正常清理", async () => {
+    const now = new Date();
+    const fixtures = [
+      { id: "h3_queue_legacy", model: "h3", version: 0, hours: 2, processing: false, stale: false, failed: false },
+      { id: "h3_queue_v1", model: "h3", version: 1, hours: 2, processing: false, stale: false, failed: false },
+      { id: "h3_old_legacy", model: "h3", version: 0, hours: 25, processing: false, stale: false, failed: true },
+      { id: "h3_old_v1", model: "h3", version: 1, hours: 25, processing: false, stale: false, failed: true },
+      { id: "image_old", model: "gpt-image-2", version: 0, hours: 2, processing: false, stale: false, failed: true },
+      { id: "h3_live", model: "h3", version: 0, hours: 2, processing: true, stale: false, failed: false },
+      { id: "h3_stale", model: "h3", version: 0, hours: 2, processing: true, stale: true, failed: true },
+    ];
+    for (const fixture of fixtures) {
+      await insertUser(fixture.id + "_user");
+      await insertJob({ id: fixture.id, userId: fixture.id + "_user", creditsSpent: 5,
+        contractVersion: fixture.version, handoffState: fixture.version ? "NOT_STARTED" : null });
+      await client.query(`UPDATE "GenerationJob" SET model=$2, "createdAt"=$3,
+        status=$4::"GenerationStatus", "lockedAt"=$5 WHERE id=$1`, [
+        fixture.id, fixture.model, new Date(now.getTime() - fixture.hours * 3_600_000).toISOString(),
+        fixture.processing ? "PROCESSING" : "PENDING",
+        fixture.processing ? new Date(now.getTime() - (fixture.stale ? 3_600_000 : 0)).toISOString() : null,
+      ]);
+    }
+    const { failStalePendingGenerationJobs } = await import("@/lib/generation/job-refund");
+    const { db } = await import("@/lib/db");
+    try {
+      expect(await failStalePendingGenerationJobs({ now })).toEqual({ checked: 4, failed: 4, refundedCredits: 20 });
+      for (const fixture of fixtures) {
+        const result = await client.query('SELECT status::text, "creditsSpent" FROM "GenerationJob" WHERE id=$1', [fixture.id]);
+        expect(result.rows[0]).toEqual({
+          status: fixture.failed ? "FAILED" : fixture.processing ? "PROCESSING" : "PENDING",
+          creditsSpent: fixture.failed ? 0 : 5,
+        });
+      }
+    } finally {
+      await db.$disconnect();
+    }
+  });
+
   it("v1 job 缺失 handoffState 时由数据库拒绝", async () => {
     await insertUser("db_check_user");
     await expect(insertJob({

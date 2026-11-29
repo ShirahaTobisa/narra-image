@@ -33,13 +33,17 @@ type UseImagePollerOptions = {
   generations: GenerationItem[];
   onUpdate: (updated: GenerationItem) => void;
   ownerId?: string;
+  delaysMs?: readonly number[];
+  maxAttempts?: number;
 };
 
-function nextDelay(attempts: number) {
-  return POLL_DELAYS_MS[Math.min(attempts, POLL_DELAYS_MS.length - 1)];
+function nextDelay(attempts: number, delaysMs: readonly number[]) {
+  return delaysMs[Math.min(attempts, delaysMs.length - 1)];
 }
 
-export function useImagePoller({ generations, onUpdate, ownerId }: UseImagePollerOptions) {
+export function useImagePoller({
+  generations, onUpdate, ownerId, delaysMs = POLL_DELAYS_MS, maxAttempts = POLL_MAX_ATTEMPTS,
+}: UseImagePollerOptions) {
   const contextRef = useRef<PollerContext | null>(null);
   const mountEpochRef = useRef(0);
   const onUpdateRef = useRef(onUpdate);
@@ -82,7 +86,7 @@ export function useImagePoller({ generations, onUpdate, ownerId }: UseImagePolle
       return typeof document !== "undefined" && document.hidden;
     }
 
-    function schedule(entry: PollerEntry, delay = nextDelay(entry.attempts)) {
+    function schedule(entry: PollerEntry, delay = nextDelay(entry.attempts, delaysMs)) {
       if (!isSubscribed(entry) || entry.controller) return;
       clearTimer(entry);
       if (isHidden()) return;
@@ -94,7 +98,7 @@ export function useImagePoller({ generations, onUpdate, ownerId }: UseImagePolle
 
     async function pollOnce(entry: PollerEntry) {
       if (!isSubscribed(entry) || entry.controller || isHidden()) return;
-      if (entry.attempts >= POLL_MAX_ATTEMPTS) {
+      if (entry.attempts >= maxAttempts) {
         stopEntry(entry);
         return;
       }
@@ -137,7 +141,7 @@ export function useImagePoller({ generations, onUpdate, ownerId }: UseImagePolle
         if (matchesRequest()) {
           entry.requestEpoch += 1;
           entry.controller = null;
-          if (entry.attempts >= POLL_MAX_ATTEMPTS) stopEntry(entry);
+          if (entry.attempts >= maxAttempts) stopEntry(entry);
           else schedule(entry);
         }
       }
@@ -195,10 +199,10 @@ export function useImagePoller({ generations, onUpdate, ownerId }: UseImagePolle
         window.removeEventListener("pageshow", resumePendingPollers);
       }
     };
-  }, [ownerId]);
+  }, [ownerId, delaysMs, maxAttempts]);
 
   useEffect(() => {
     const context = contextRef.current;
     if (context?.active && context.ownerId === ownerId) context.sync(generations);
-  }, [generations, ownerId]);
+  }, [generations, ownerId, delaysMs, maxAttempts]);
 }

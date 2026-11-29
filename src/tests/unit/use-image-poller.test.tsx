@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { POLL_DELAYS_MS, POLL_MAX_ATTEMPTS, POLL_REQUEST_TIMEOUT_MS } from "@/components/create/constants";
 import { useImagePoller } from "@/components/create/hooks/use-image-poller";
 import type { GenerationItem } from "@/components/create/types";
+import { VIDEO_POLL_DELAYS_MS, VIDEO_POLL_MAX_ATTEMPTS } from "@/components/video/constants";
 
 const pendingGeneration: GenerationItem = {
   count: 1,
@@ -199,16 +200,20 @@ describe("useImagePoller", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("rejects old requests after owner A -> B -> A even if the job ID is unchanged", async () => {
+  it.each([
+    { label: "image defaults", delaysMs: undefined, maxAttempts: undefined },
+    { label: "long videos", delaysMs: VIDEO_POLL_DELAYS_MS, maxAttempts: VIDEO_POLL_MAX_ATTEMPTS },
+  ])("rejects old $label requests after owner A -> B -> A even if the job ID is unchanged", async ({ delaysMs, maxAttempts }) => {
     const onUpdate = vi.fn();
-    const { rerender } = renderHook(({ ownerId }) => useImagePoller({ ownerId, generations: [pendingGeneration], onUpdate }), {
+    const { rerender } = renderHook(({ ownerId }) => useImagePoller({ ownerId, generations: [pendingGeneration], onUpdate, delaysMs, maxAttempts }), {
       initialProps: { ownerId: "owner_a" },
     });
-    await advance(POLL_DELAYS_MS[0]);
+    const delay = delaysMs?.[0] ?? POLL_DELAYS_MS[0];
+    await advance(delay);
     rerender({ ownerId: "owner_b" });
-    await advance(POLL_DELAYS_MS[0]);
+    await advance(delay);
     rerender({ ownerId: "owner_a" });
-    await advance(POLL_DELAYS_MS[0]);
+    await advance(delay);
     expect(reads).toHaveLength(3);
     expect(reads[0].signal.aborted).toBe(true);
     expect(reads[1].signal.aborted).toBe(true);
@@ -342,6 +347,32 @@ describe("useImagePoller", () => {
     expect(fetch).toHaveBeenCalledTimes(POLL_MAX_ATTEMPTS + 1);
   });
 
+  it("keeps video updates alive after 2 hours and a full 24-hour queue plus 3-hour run without extending images", async () => {
+    const video: GenerationItem = { ...pendingGeneration, id: "long_video", generationType: "text_to_video", model: "h3", videos: [] };
+    const completed: GenerationItem = { ...video, status: "succeeded", videos: [{ id: "video_done", url: "/api/videos/video_done/content" }] };
+    const onVideoUpdate = vi.fn();
+    const onImageUpdate = vi.fn();
+    vi.mocked(fetch).mockImplementation(async (url) => responseFor(String(url).endsWith(video.id) ? video : pendingGeneration));
+    renderHook(() => {
+      useImagePoller({ generations: [pendingGeneration], onUpdate: onImageUpdate });
+      useImagePoller({
+        ownerId: "owner", generations: [video], onUpdate: onVideoUpdate,
+        delaysMs: VIDEO_POLL_DELAYS_MS, maxAttempts: VIDEO_POLL_MAX_ATTEMPTS,
+      });
+    });
+
+    await advance(2 * 60 * 60 * 1000);
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(pendingGeneration.id))).toHaveLength(200);
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(video.id)).length).toBeGreaterThan(200);
+    expect(onVideoUpdate).not.toHaveBeenCalled();
+    await advance(25 * 60 * 60 * 1000);
+    vi.mocked(fetch).mockImplementation(async () => responseFor(completed));
+    await advance(30_000);
+    expect(onVideoUpdate).toHaveBeenCalledExactlyOnceWith(completed);
+    expect(onImageUpdate).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("backs off errors and mismatched responses instead of publishing a different job", async () => {
     const onUpdate = vi.fn();
     renderHook(() => useImagePoller({ generations: [pendingGeneration], onUpdate }));
@@ -371,7 +402,7 @@ describe("useImagePoller", () => {
     expect(onUpdate).toHaveBeenCalledWith(succeededGeneration);
   });
 
-  it("preserves the owner-less VideoStudio API and complete video terminal DTO", async () => {
+  it("preserves optional owner support and the complete video terminal DTO", async () => {
     const video: GenerationItem = { ...pendingGeneration, generationType: "text_to_video", videos: [] };
     const completed: GenerationItem = { ...video, status: "succeeded", videos: [{ id: "video_done", url: "https://media.invalid/video.mp4" }] };
     const onUpdate = vi.fn();

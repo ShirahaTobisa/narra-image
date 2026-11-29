@@ -26,11 +26,14 @@ describe("视频舞台", () => {
     cleanup();
   });
 
-  it("生成中（pending）时渲染进度条", () => {
+  it("生成中（pending）时显示等待状态和账号历史入口", () => {
     render(
       <VideoStage generation={pendingGeneration()} onDownload={noop} onRetry={noop} />,
     );
 
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("排队或生成中");
+    expect(screen.getByRole("status")).toHaveTextContent("任务已保存到账号");
+    expect(screen.getByRole("status")).toHaveTextContent("我的视频");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 });
