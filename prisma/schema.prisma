@@ -189,6 +189,8 @@ model ModerationConfig {
   aiApiKeyEncrypted     String?
   aiModel               String?  @default("text-moderation-latest")
   aiThreshold           Float    @default(0.5)
+  precheckEnabled       Boolean  @default(true)
+  precheckThreshold     Float    @default(0.5)
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 }

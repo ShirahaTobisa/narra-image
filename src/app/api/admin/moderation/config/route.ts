@@ -20,6 +20,8 @@ const patchSchema = z.object({
   aiApiKey: z.string().optional(),
   aiModel: z.string().optional(),
   aiThreshold: z.number().min(0).max(1).optional(),
+  precheckEnabled: z.boolean().optional(),
+  precheckThreshold: z.number().min(0).max(1).optional(),
 });
 
 export async function GET() {

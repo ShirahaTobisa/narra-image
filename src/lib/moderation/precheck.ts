@@ -56,10 +56,10 @@ async function imagePart(image: PrecheckImage) {
 
 /**
  * 预审：用 Gemini Decision（经 new-api 的 /v1beta/decisions）判断「这条原样交给 OpenAI 出图会不会被拒」，
- * 拒绝概率到 PRECHECK_THRESHOLD 才拦。现有审核之外多挡一层，所以没配置、出错、超时都放行，交给上游自己判。
+ * 拒绝概率到 threshold（后台审核设置里调）才拦。现有审核之外多挡一层，所以没配置、出错、超时都放行，交给上游自己判。
  * 图生图把参考图缩小后一起送（最多 4 张）。
  */
-export async function precheckGeneration(text: string, images: readonly PrecheckImage[]): Promise<PrecheckVerdict> {
+export async function precheckGeneration(text: string, images: readonly PrecheckImage[], threshold: number): Promise<PrecheckVerdict> {
   const env = getEnv();
   if (!env.PRECHECK_BASE_URL || !env.PRECHECK_API_KEY || !env.PRECHECK_MODEL) return { refuse: false };
   try {
@@ -77,7 +77,7 @@ export async function precheckGeneration(text: string, images: readonly Precheck
     const { answers } = (await response.json()) as { answers?: DecisionAnswers };
     const score = answers?.verdict?.probabilities?.refused;
     if (typeof score !== "number") throw new Error("没有判定结果");
-    return score >= env.PRECHECK_THRESHOLD
+    return score >= threshold
       ? { model: env.PRECHECK_MODEL, reason: answers?.reason?.choice ?? "其他", refuse: true, score }
       : { refuse: false };
   } catch (error) {

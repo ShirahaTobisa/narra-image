@@ -162,8 +162,8 @@ export async function checkGenerationInput(
   }
 
   // 3. 预审：生成请求在前面都过了以后，再问一句会不会被出图渠道拒。会误拦，所以不计入暂停和封号。
-  if (input.builtIn && input.precheck) {
-    const verdict = await precheckGeneration(text, images);
+  if (input.builtIn && input.precheck && cfg.precheckEnabled) {
+    const verdict = await precheckGeneration(text, images, cfg.precheckThreshold);
     if (verdict.refuse) {
       return refuse(input, { aiModel: verdict.model, aiScore: verdict.score, category: verdict.reason, kind: "precheck" },
         precheckBlockMessage(verdict.reason));

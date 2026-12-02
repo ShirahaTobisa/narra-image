@@ -23,6 +23,8 @@ type ModerationConfigFormProps = {
     aiModel: string | null;
     aiThreshold: number;
     isEnabled: boolean;
+    precheckEnabled: boolean;
+    precheckThreshold: number;
     sensitiveWordsEnabled: boolean;
     updatedAt: string | null;
   };
@@ -43,6 +45,8 @@ export function ModerationConfigForm({
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModel, setAiModel] = useState(config.aiModel ?? "");
   const [aiThreshold, setAiThreshold] = useState(config.aiThreshold);
+  const [precheckEnabled, setPrecheckEnabled] = useState(config.precheckEnabled);
+  const [precheckThreshold, setPrecheckThreshold] = useState(config.precheckThreshold);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
@@ -83,6 +87,8 @@ export function ModerationConfigForm({
           aiModel,
           aiThreshold,
           isEnabled,
+          precheckEnabled,
+          precheckThreshold,
           sensitiveWordsEnabled,
         }),
         headers: { "Content-Type": "application/json" },
@@ -200,30 +206,23 @@ export function ModerationConfigForm({
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="moderation-threshold"
-                  className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--ink-soft)]"
-                >
-                  <span>拦截违规分阈值</span>
-                  <span className="rounded bg-white px-2 py-0.5 font-mono font-semibold text-[#b54722]">
-                    {aiThreshold.toFixed(2)}
-                  </span>
-                </label>
-                <input
-                  id="moderation-threshold"
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={aiThreshold}
-                  onChange={(event) => setAiThreshold(Number(event.target.value))}
-                  className="mt-2 w-full accent-[#c85a32]"
-                />
-              </div>
+              <ThresholdSlider id="moderation-threshold" label="拦截违规分阈值" value={aiThreshold} onChange={setAiThreshold} />
             </div>
             <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
               分数达到这个阈值才拒绝，文字和参考图都按它算。涉及未成年人的色情内容例外：审核模型判定属于这一类就拒绝，不看阈值；这一项只能审文字，判断不了图片里人物的年龄。
+            </p>
+          </div>
+
+          <div className="mt-5 grid gap-4 rounded-xl border border-[var(--line)] bg-[#faf7f1]/70 p-4">
+            <AdminSwitch
+              checked={precheckEnabled}
+              label="启用 AI 预审"
+              hint="上面几道都过了以后，再判断这条会不会被 OpenAI 拒，拦下时告诉用户原因；出错或超时放行，拦下的不计入暂停和封号。接口和模型在服务器的 PRECHECK_* 配置里。"
+              onCheckedChange={setPrecheckEnabled}
+            />
+            <ThresholdSlider id="precheck-threshold" label="预审拦截阈值" value={precheckThreshold} onChange={setPrecheckThreshold} />
+            <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
+              预审判断「会被 OpenAI 拒」的概率达到这个值才拦。调低拦得多、误拦也多，调高反过来。
             </p>
           </div>
 
@@ -330,6 +329,38 @@ export function ModerationConfigForm({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** 0～1 的阈值滑条，右上角显示当前值。 */
+function ThresholdSlider({ id, label, onChange, value }: {
+  id: string;
+  label: string;
+  onChange: (value: number) => void;
+  value: number;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--ink-soft)]"
+      >
+        <span>{label}</span>
+        <span className="rounded bg-white px-2 py-0.5 font-mono font-semibold text-[#b54722]">
+          {value.toFixed(2)}
+        </span>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="mt-2 w-full accent-[#c85a32]"
+      />
     </div>
   );
 }

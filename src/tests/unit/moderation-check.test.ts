@@ -54,6 +54,8 @@ function baseConfig(overrides: Record<string, unknown> = {}) {
     aiModel: "text-moderation-latest",
     aiThreshold: 0.5,
     isEnabled: true,
+    precheckEnabled: true,
+    precheckThreshold: 0.5,
     sensitiveWordsEnabled: true,
     ...overrides,
   };
@@ -593,7 +595,7 @@ describe("内容审核 checkGenerationInput", () => {
 
     expect(await checkGenerationInput({ builtIn: true, precheck: true, prompt: "a school girl", userId: "u1" }))
       .toEqual({ allowed: false, message: "AI 审核拦截：这条描述很可能会被 OpenAI 拒绝（原因：成年人擦边），请调整后再试" });
-    expect(mockPrecheck).toHaveBeenCalledWith("a school girl", []);
+    expect(mockPrecheck).toHaveBeenCalledWith("a school girl", [], 0.5);
     expect(mockDb.contentReview.create).toHaveBeenCalledWith({ data: expect.objectContaining({
       aiModel: "decision", aiScore: 0.62, category: "成年人擦边", kind: "precheck", prompt: "a school girl", userId: "u1",
     }) });
@@ -602,6 +604,11 @@ describe("内容审核 checkGenerationInput", () => {
 
     mockPrecheck.mockClear();
     await expect(checkGenerationInput({ builtIn: true, prompt: "a gallery title", userId: "u1" })).resolves.toEqual({ allowed: true });
+    expect(mockPrecheck).not.toHaveBeenCalled();
+
+    // 后台关了预审就不问。
+    mockResolveConfig.mockResolvedValue({ ...aiConfig(), precheckEnabled: false });
+    await expect(checkGenerationInput({ builtIn: true, precheck: true, prompt: "a school girl", userId: "u1" })).resolves.toEqual({ allowed: true });
     expect(mockPrecheck).not.toHaveBeenCalled();
   });
 

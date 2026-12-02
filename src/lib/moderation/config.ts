@@ -20,6 +20,8 @@ export type ResolvedModerationConfig = {
   aiModel: string | null;
   aiThreshold: number;
   aiApiKey: string | null;
+  precheckEnabled: boolean;
+  precheckThreshold: number;
 };
 
 export async function resolveModerationConfig(): Promise<ResolvedModerationConfig> {
@@ -41,6 +43,8 @@ export async function resolveModerationConfig(): Promise<ResolvedModerationConfi
     aiModel: (row?.aiModel?.trim() || null) ?? env.MODERATION_MODEL,
     aiThreshold: row?.aiThreshold ?? env.MODERATION_THRESHOLD,
     aiApiKey,
+    precheckEnabled: row?.precheckEnabled ?? true,
+    precheckThreshold: row?.precheckThreshold ?? env.PRECHECK_THRESHOLD,
   };
 }
 
@@ -52,6 +56,8 @@ export type ModerationConfigMeta = {
   aiConfigured: boolean;
   aiModel: string | null;
   aiThreshold: number;
+  precheckEnabled: boolean;
+  precheckThreshold: number;
   updatedAt: string | null;
 };
 
@@ -71,6 +77,8 @@ export async function getModerationConfigMeta(): Promise<ModerationConfigMeta> {
     aiConfigured: Boolean(cfg.aiApiKey),
     aiModel: cfg.aiModel || null,
     aiThreshold: cfg.aiThreshold,
+    precheckEnabled: cfg.precheckEnabled,
+    precheckThreshold: cfg.precheckThreshold,
     updatedAt: row?.updatedAt?.toISOString() ?? null,
   };
 }
@@ -83,6 +91,8 @@ export type ModerationConfigPatch = {
   aiApiKey?: string;
   aiModel?: string;
   aiThreshold?: number;
+  precheckEnabled?: boolean;
+  precheckThreshold?: number;
 };
 
 export async function updateModerationConfig(patch: ModerationConfigPatch) {
@@ -108,6 +118,8 @@ export async function updateModerationConfig(patch: ModerationConfigPatch) {
     data.aiModel = patch.aiModel?.trim() || null;
   }
   if (patch.aiThreshold !== undefined) data.aiThreshold = patch.aiThreshold;
+  if (patch.precheckEnabled !== undefined) data.precheckEnabled = patch.precheckEnabled;
+  if (patch.precheckThreshold !== undefined) data.precheckThreshold = patch.precheckThreshold;
 
   if (Object.keys(data).length === 0) {
     return db.moderationConfig.findUnique({ where: { scope: "default" } });
@@ -124,6 +136,7 @@ export async function updateModerationConfig(patch: ModerationConfigPatch) {
       aiBaseUrl: env.MODERATION_BASE_URL?.trim() || null,
       aiModel: env.MODERATION_MODEL,
       aiThreshold: env.MODERATION_THRESHOLD,
+      precheckThreshold: env.PRECHECK_THRESHOLD,
       ...data,
     },
   });

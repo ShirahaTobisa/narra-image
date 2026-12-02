@@ -7,7 +7,7 @@ const { mockDecryptProviderSecret, mockFindUnique, mockUpsert, mockEnv } = vi.ho
   mockEnv: {
     AUTH_SECRET: "unit-test-secret", MODERATION_AI_ENABLED: false, MODERATION_API_KEY: "",
     MODERATION_BASE_URL: "", MODERATION_ENABLED: false, MODERATION_MODEL: "omni-moderation-latest",
-    MODERATION_SENSITIVE_WORDS_ENABLED: true, MODERATION_THRESHOLD: 0.5,
+    MODERATION_SENSITIVE_WORDS_ENABLED: true, MODERATION_THRESHOLD: 0.5, PRECHECK_THRESHOLD: 0.5,
   },
 }));
 
@@ -43,6 +43,8 @@ describe("审核配置", () => {
       aiModel: "custom-model",
       aiThreshold: 0.7,
       isEnabled: true,
+      precheckEnabled: false,
+      precheckThreshold: 0.65,
       scope: "default",
       sensitiveWordsEnabled: false,
       updatedAt: new Date("2026-09-01T00:00:00Z"),
@@ -58,6 +60,8 @@ describe("审核配置", () => {
       aiModel: "custom-model",
       aiThreshold: 0.7,
       isEnabled: true,
+      precheckEnabled: false,
+      precheckThreshold: 0.65,
       sensitiveWordsEnabled: false,
     });
     expect(mockDecryptProviderSecret).toHaveBeenCalledWith(
@@ -78,6 +82,8 @@ describe("审核配置", () => {
       aiModel: "omni-moderation-latest",
       aiThreshold: 0.5,
       isEnabled: false,
+      precheckEnabled: true,
+      precheckThreshold: 0.5,
       sensitiveWordsEnabled: true,
     });
   });

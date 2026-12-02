@@ -42,9 +42,12 @@ describe("后台基础 UI 原语与路由契约", () => {
   it("准确说明站内审核暂停、失败拒绝和独立风险阈值", () => {
     render(<ModerationConfigForm config={{
       aiBaseUrl: "https://moderation.invalid/v1", aiConfigured: false, aiEnabled: false,
-      aiModel: null, aiThreshold: 0.5, isEnabled: false, sensitiveWordsEnabled: true, updatedAt: null,
+      aiModel: null, aiThreshold: 0.5, isEnabled: false, precheckEnabled: true, precheckThreshold: 0.6,
+      sensitiveWordsEnabled: true, updatedAt: null,
     }} words={[]} />);
 
+    expect(screen.getByRole("switch", { name: "启用 AI 预审" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByLabelText(/预审拦截阈值/)).toHaveValue("0.6");
     expect(screen.getByText(/关闭后站内生图将暂停/)).toBeInTheDocument();
     expect(screen.getByText(/关闭 AI 审核或审核失败时.*拒绝站内生图/)).toBeInTheDocument();
     expect(screen.getByPlaceholderText("omni-moderation-latest")).toBeInTheDocument();
