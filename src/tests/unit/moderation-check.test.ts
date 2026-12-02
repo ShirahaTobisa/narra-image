@@ -36,7 +36,6 @@ import {
   assertExternalGenerationAllowed,
   CONSECUTIVE_REFUSAL_BAN_LIMIT,
   listModerationOffenders,
-  PRECHECK_BLOCK_MESSAGE,
   REFUSAL_BAN_MESSAGE,
   MANUAL_PAUSE_MESSAGE,
   AI_BLOCK_MESSAGE,
@@ -590,13 +589,13 @@ describe("内容审核 checkGenerationInput", () => {
   it("预审判定会被上游拒时拦下并单独记一类，不送预审的请求不问", async () => {
     mockResolveConfig.mockResolvedValue(aiConfig());
     mockModerationResponse([moderationResult()]);
-    mockPrecheck.mockResolvedValue({ model: "deepseek-flash", reason: "年龄不明角色擦边", refuse: true });
+    mockPrecheck.mockResolvedValue({ model: "decision", reason: "成年人擦边", refuse: true, score: 0.62 });
 
     expect(await checkGenerationInput({ builtIn: true, precheck: true, prompt: "a school girl", userId: "u1" }))
-      .toEqual({ allowed: false, message: PRECHECK_BLOCK_MESSAGE });
+      .toEqual({ allowed: false, message: "AI 审核拦截：这条描述很可能会被 OpenAI 拒绝（原因：成年人擦边），请调整后再试" });
     expect(mockPrecheck).toHaveBeenCalledWith("a school girl", []);
     expect(mockDb.contentReview.create).toHaveBeenCalledWith({ data: expect.objectContaining({
-      aiModel: "deepseek-flash", category: "年龄不明角色擦边", kind: "precheck", prompt: "a school girl", userId: "u1",
+      aiModel: "decision", aiScore: 0.62, category: "成年人擦边", kind: "precheck", prompt: "a school girl", userId: "u1",
     }) });
     // 预审会误拦，不拿它算封号。
     expect(mockDb.generationJob.findFirst).toHaveBeenCalledTimes(1);

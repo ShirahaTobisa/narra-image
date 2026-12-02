@@ -386,7 +386,7 @@ export function ModerationReviewsBoard({
                       <span className="text-xs text-[var(--ink-soft)]">过了本站审核，被出图渠道拒绝</span>
                     ) : null}
                     {review.kind === "precheck" ? (
-                      <span className="text-xs text-[var(--ink-soft)]">预审判断会被出图渠道拒绝{review.category ? `：${review.category}` : ""}</span>
+                      <span className="text-xs text-[var(--ink-soft)]">预审判断会被出图渠道拒绝{review.aiScore != null ? `（概率 ${review.aiScore.toFixed(2)}）` : ""}{review.category ? `：${review.category}` : ""}</span>
                     ) : null}
                     {review.kind === "sensitive_word" && review.hitWords.length > 0 ? (
                       <span className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">

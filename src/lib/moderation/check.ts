@@ -48,7 +48,8 @@ const IMAGE_INPUT_MESSAGES = new Map([
 export const PROVIDER_COOLDOWN_MESSAGE =
   "近 24 小时内站内内容审核或模型方安全审核累计拒绝已达 3 次，已暂停提交，请稍后再试";
 export const MANUAL_PAUSE_MESSAGE = "管理员已暂停该账号的站内提交，如有疑问请联系管理员";
-export const PRECHECK_BLOCK_MESSAGE = "AI 审核拦截：这条描述很可能会被 OpenAI 拒绝，请调整后再试";
+export const precheckBlockMessage = (reason: string) =>
+  `AI 审核拦截：这条描述很可能会被 OpenAI 拒绝（原因：${reason}），请调整后再试`;
 export const REFUSAL_BAN_MESSAGE = "连续多次提交被拒绝的内容，账号已被封禁";
 
 export type ModerationImage = {
@@ -164,7 +165,8 @@ export async function checkGenerationInput(
   if (input.builtIn && input.precheck) {
     const verdict = await precheckGeneration(text, images);
     if (verdict.refuse) {
-      return refuse(input, { aiModel: verdict.model, category: verdict.reason || null, kind: "precheck" }, PRECHECK_BLOCK_MESSAGE);
+      return refuse(input, { aiModel: verdict.model, aiScore: verdict.score, category: verdict.reason, kind: "precheck" },
+        precheckBlockMessage(verdict.reason));
     }
   }
 

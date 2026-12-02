@@ -216,6 +216,7 @@ const envSchema = z.object({
   PRECHECK_API_KEY: optionalString(),
   PRECHECK_BASE_URL: optionalUrl(),
   PRECHECK_MODEL: optionalString(),
+  PRECHECK_THRESHOLD: floatEnv(0.5),
   PRECHECK_TIMEOUT_MS: integerEnv(15_000, 1_000, 120_000),
   S3_ACCESS_KEY_ID: optionalString(),
   S3_BUCKET: optionalString(),
