@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { GENERATION_UPLOAD_TOO_LARGE } from "@/lib/generation/limits";
 import { parseGenerateRequest } from "@/lib/generation/parse-generate-request";
 
 describe("生成请求解析", () => {
@@ -270,6 +271,15 @@ describe("生成请求解析", () => {
     });
 
     await expect(parseGenerateRequest(formData)).rejects.toThrow("参考图最多支持 16 张");
+  });
+
+  it("上传内容超过上限被截断、拆不开时，用中文提示图太大", async () => {
+    const request = new Request("https://example.com/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "multipart/form-data; boundary=cut" },
+      body: "--cut\r\nContent-Disposition: form-data; name=\"referenceImages\"; filename=\"a.png\"\r\n\r\npartial",
+    });
+    await expect(parseGenerateRequest(request)).rejects.toThrow(GENERATION_UPLOAD_TOO_LARGE);
   });
 
   it("解析 JSON 文生视频请求并保留时长与比例", async () => {

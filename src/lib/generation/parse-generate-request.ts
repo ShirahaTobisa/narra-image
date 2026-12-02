@@ -1,5 +1,6 @@
 import { readCanvasJson } from "@/lib/canvas/body-limit";
 import { CANVAS_LIMITS, CANVAS_RUN_OPT_IN_HEADER, CANVAS_RUN_OPT_IN_VALUE, CanvasContractError } from "@/lib/canvas/contracts";
+import { GENERATION_UPLOAD_TOO_LARGE } from "@/lib/generation/limits";
 import { canvasGenerateRequestSchema, generateSchema } from "@/lib/validators";
 
 function toNullableString(value: FormDataEntryValue | null) {
@@ -158,7 +159,8 @@ export async function parseGenerateRequest(request: Request | FormData) {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
 
   if (contentType.includes("multipart/form-data")) {
-    return parseFormData(await request.formData());
+    // 超过上传上限的请求被 Next 截断了，拆不开
+    return parseFormData(await request.formData().catch(() => { throw new Error(GENERATION_UPLOAD_TOO_LARGE); }));
   }
 
   const json = await request.json() as Record<string, unknown>;

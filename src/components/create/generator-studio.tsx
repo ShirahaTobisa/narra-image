@@ -29,6 +29,7 @@ import { canvasCanonicalIdSchema, canvasGenerationParametersSchema } from "@/lib
 import { Alert } from "@/components/ui/alert";
 import { imageDownloadFilename, saveLink } from "@/components/works/download-image";
 import { imageDownloadTimestamp } from "@/lib/image-download";
+import { GENERATION_UPLOAD_MAX_BYTES, GENERATION_UPLOAD_TOO_LARGE } from "@/lib/generation/limits";
 import { constrainImageModelParameters, filterChannelsByKind, getDedicatedModelLimits, isVideoModel } from "@/lib/generation/model-limits";
 
 import { useCanvasDocuments } from "./hooks/use-canvas-documents";
@@ -636,6 +637,10 @@ function StudioWorkspace({
     const maximum = getDedicatedModelLimits(snapshot.model)?.maxReferenceImages ?? MAX_REFERENCE_IMAGES;
     if (snapshot.referenceImages.length > maximum) {
       setError(`当前模型最多使用 ${maximum} 张参考图，请移除多余图片`);
+      return;
+    }
+    if (snapshot.referenceImages.reduce((total, image) => total + (image.file?.size ?? 0), 0) > GENERATION_UPLOAD_MAX_BYTES) {
+      setError(GENERATION_UPLOAD_TOO_LARGE);
       return;
     }
     const request = beginRequest();

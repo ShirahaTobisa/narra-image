@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion", "date-fns"],
+    // /api、/v1 的请求都先过 proxy.ts，Next 默认只给它收 10MB，多出来的直接截掉。
+    // 和 src/lib/generation/limits.ts 的 GENERATION_UPLOAD_MAX_BYTES 一致；运行镜像里没有 src，这里不能 import
+    proxyClientMaxBodySize: 50 * 1024 * 1024,
   },
   images: {
     // 只替 Discord 头像做缩放；本站图片由 proxy.ts 改写成本地路径，不走远程下载。
