@@ -973,6 +973,14 @@ textarea {
   box-shadow:
     0 0 12px var(--accent),
     0 0 24px var(--accent);
+  /* 门板滑到屏幕外以后光线会停在左右两边，滑开时就让它熄掉（深色下很显眼） */
+  animation: route-transition-seam-out 0.3s ease-in 0.45s forwards;
+}
+
+@keyframes route-transition-seam-out {
+  to {
+    opacity: 0;
+  }
 }
 
 .route-transition-gate-panel-left::after {
