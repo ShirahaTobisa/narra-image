@@ -2,8 +2,8 @@
   "contract": "narra.image.schema",
   "version": 1,
   "storageRevision": 4,
-  "migration": "20261121160000_transient_images",
-  "migrationSha256": "f1962fe7623e46f4b5ba15a2a130b8eaa773b01f83e9149c17e05ab04dd3312c",
+  "migration": "20261203120000_image_reference_url_index",
+  "migrationSha256": "55e32c242ee90e8a1535ad61d9209543f8e236d30659b1e968bd47f4b81adf24",
   "bodyFingerprint": "MD5 of pg_proc.prosrc UTF-8 after CRLF-to-LF conversion only; complete body, signature, defaults and trigger attachment are required",
   "bodyLineEndings": "CRLF_TO_LF_ONLY",
   "expressionComparison": "POSTGRESQL_17_EXACT",
@@ -8359,7 +8359,7 @@
       "definition": {
         "config": null,
         "strict": false,
-        "bodyMd5": "848ae17e5cba3a27f4dc1a20329c5f3d",
+        "bodyMd5": "3deda1d67351e1080fbf230f7bd4af39",
         "language": "sql",
         "arguments": [
           "uuid"
@@ -13224,6 +13224,10 @@
     {
       "name": "20261121160000_transient_images",
       "sha256": "f1962fe7623e46f4b5ba15a2a130b8eaa773b01f83e9149c17e05ab04dd3312c"
+    },
+    {
+      "name": "20261203120000_image_reference_url_index",
+      "sha256": "55e32c242ee90e8a1535ad61d9209543f8e236d30659b1e968bd47f4b81adf24"
     }
   ]
 }

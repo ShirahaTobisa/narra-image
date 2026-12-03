@@ -557,6 +557,7 @@ model GenerationJob {
   @@index([userId, status, createdAt])
   @@index([workerManaged, status, nextAttemptAt, createdAt])
   @@index([workerManaged, status, lockedAt, createdAt])
+  @@index([sourceImageUrls], type: Gin)
 }
 
 model GenerationAttempt {

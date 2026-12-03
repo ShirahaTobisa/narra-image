@@ -15,7 +15,7 @@ const schemaContractSchema = z.object({
   contract: z.literal("narra.image.schema"),
   version: z.literal(1),
   storageRevision: z.literal(4),
-  migration: z.literal("20261121160000_transient_images"),
+  migration: z.literal("20261203120000_image_reference_url_index"),
   migrationSha256: z.string().length(64).regex(/^[0-9a-f]{64}$/),
   migrations: z.array(z.object({ name: z.string().regex(/^[0-9]{14}_[a-z0-9_]+$/), sha256: z.string().regex(/^[0-9a-f]{64}$/) }).strict()).min(4),
   bodyFingerprint: z.string().min(1),
