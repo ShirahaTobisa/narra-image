@@ -63,7 +63,7 @@ export function GalleryUploadForm({ nickname }: { nickname: string | null }) {
     <section id="gallery-upload" className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4">
       <p role="status" className="text-sm text-[var(--ink-soft)]">{notice || "想让作品长期展示？把图片上传到广场，审核通过后一直保留。"}</p>
       <button type="button" onClick={() => { setNotice(""); setError(""); setOpen(true); }}
-        className="rounded-full bg-[var(--ink)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent)]">
+        className="rounded-full bg-[var(--ink)] px-5 py-2 text-sm font-medium text-[var(--on-ink)] transition hover:bg-[var(--accent)]">
         上传到广场
       </button>
       {open ? createPortal(
@@ -76,9 +76,9 @@ export function GalleryUploadForm({ nickname }: { nickname: string | null }) {
             </p>
             <fieldset disabled={busy} className="mt-5 grid gap-3 disabled:opacity-60">
               <input name="file" type="file" accept="image/png,image/jpeg,image/webp" required aria-label="图片"
-                className="text-sm text-[var(--ink-soft)] file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-[var(--line)] file:bg-white/70 file:px-4 file:py-2 file:text-sm file:text-[var(--ink)]" />
+                className="text-sm text-[var(--ink-soft)] file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-[var(--line)] file:bg-[var(--paper)]/70 file:px-4 file:py-2 file:text-sm file:text-[var(--ink)]" />
               <textarea name="prompt" maxLength={10_000} rows={3} placeholder="提示词（选填）" aria-label="提示词"
-                className="rounded-[1.2rem] border border-[var(--line)] bg-white/60 px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]" />
+                className="rounded-[1.2rem] border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]" />
               <label className={optionRow}>
                 <input name="showPromptPublic" type="checkbox" className="mt-0.5 rounded border-[var(--line)]" />
                 <span>公开提示词</span>
@@ -98,7 +98,7 @@ export function GalleryUploadForm({ nickname }: { nickname: string | null }) {
                 取消
               </button>
               <button type="submit" disabled={busy}
-                className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent)] disabled:opacity-60">
+                className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--on-ink)] transition hover:bg-[var(--accent)] disabled:opacity-60">
                 {busy ? "上传中..." : "提交审核"}
               </button>
             </div>

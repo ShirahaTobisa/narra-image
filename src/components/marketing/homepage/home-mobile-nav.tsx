@@ -12,6 +12,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { CheckInButton } from "@/components/benefits/check-in-button";
 import { PetToggle } from "@/components/pet/pet-toggle";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { getThumbUrl } from "@/lib/image-url";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +59,7 @@ export function HomeMobileNav({ currentUser, links, activeHref, checkInSummary }
               {links.map((link) => <Link key={link.href} href={link.href} prefetch={false} onClick={onClose} aria-current={(activeHref || pathname) === link.href ? "page" : undefined}><span>{link.label}</span><ArrowUpRight aria-hidden /></Link>)}
               <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}><span>GitHub 仓库</span><GithubMark /></a>
             </nav>
+            <div className="flex justify-center pb-4"><ThemeSwitch showLabels /></div>
             {currentUser ? (
               <div className={styles.drawerAccount}>
                 <Link href="/settings" prefetch={false} onClick={onClose} className={styles.drawerProfile}>

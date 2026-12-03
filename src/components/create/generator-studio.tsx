@@ -1216,7 +1216,7 @@ function StudioWorkspace({
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[radial-gradient(circle_at_52%_18%,rgba(255,255,255,0.92),transparent_32%),linear-gradient(180deg,#faf6ef_0%,#f2e9dc_100%)]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[radial-gradient(circle_at_52%_18%,rgba(255,255,255,0.92),transparent_32%),linear-gradient(180deg,#faf6ef_0%,#f2e9dc_100%)] dark:bg-none dark:bg-[var(--surface)]">
       {canvasEnabled && <StudioModeSwitch mode={mode} onChange={handleModeChange} />}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
       {mode === "canvas" ? (
@@ -1242,15 +1242,15 @@ function StudioWorkspace({
         onDeleteSession={deleteSession}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col border-[var(--line)]/80 bg-[linear-gradient(180deg,rgba(255,251,246,0.62)_0%,rgba(247,241,232,0.36)_100%)] md:border-l">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_16%,rgba(217,100,58,0.08),transparent_28%),radial-gradient(circle_at_28%_86%,rgba(255,255,255,0.58),transparent_34%)]" />
-        <div className="relative z-10 flex items-center justify-between border-b border-[var(--line)]/50 bg-[#fffaf2]/70 px-4 py-2.5 backdrop-blur-md md:hidden shrink-0">
+      <div className="relative flex min-w-0 flex-1 flex-col border-[var(--line)]/80 bg-[linear-gradient(180deg,rgba(255,251,246,0.62)_0%,rgba(247,241,232,0.36)_100%)] dark:bg-none md:border-l">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_16%,rgba(217,100,58,0.08),transparent_28%),radial-gradient(circle_at_28%_86%,rgba(255,255,255,0.58),transparent_34%)] dark:hidden" />
+        <div className="relative z-10 flex items-center justify-between border-b border-[var(--line)]/50 bg-[var(--paper-warm)]/70 px-4 py-2.5 backdrop-blur-md md:hidden shrink-0">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="打开对话导航"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl border border-[var(--line)] bg-white/80 p-2 text-[var(--ink-soft)] shadow-sm transition hover:bg-white hover:text-[var(--ink)] active:scale-95"
+              className="rounded-xl border border-[var(--line)] bg-[var(--paper)]/80 p-2 text-[var(--ink-soft)] shadow-sm transition hover:bg-[var(--paper)] hover:text-[var(--ink)] active:scale-95"
             >
               <PanelLeftOpen aria-hidden className="size-5" />
             </button>
@@ -1400,9 +1400,9 @@ function StudioWorkspace({
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 250 }}
-                className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] rounded-t-[2rem] bg-[#fffaf2]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md md:hidden"
+                className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] rounded-t-[2rem] bg-[var(--paper-warm)]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md md:hidden"
               >
-                <div className="sticky top-0 bg-[#fffaf2]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
+                <div className="sticky top-0 bg-[var(--paper-warm)]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
                   <div className="flex justify-center mb-2">
                     <div className="w-12 h-1.5 rounded-full bg-[var(--line)]" />
                   </div>
@@ -1411,7 +1411,7 @@ function StudioWorkspace({
                     <button
                       type="button"
                       onClick={() => setShowSettings(false)}
-                      className="rounded-full bg-white/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-white border border-[var(--line)] transition"
+                      className="rounded-full bg-[var(--paper)]/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-[var(--paper)] border border-[var(--line)] transition"
                     >
                       完成
                     </button>

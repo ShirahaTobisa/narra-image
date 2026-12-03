@@ -131,7 +131,8 @@ export function TurnstileWidget({
         setStatus("ready");
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          theme,
+          // auto 时跟网站当前的深浅色走（手动选了深色但系统是浅色时，Cloudflare 自己的 auto 会对不上）
+          theme: theme === "auto" ? (document.documentElement.dataset.theme === "dark" ? "dark" : "light") : theme,
           size,
           callback: (token) => {
             if (cancelled) return;
@@ -179,7 +180,7 @@ export function TurnstileWidget({
   return (
     <div className={className}>
       {status === "loading" && (
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-white/60 px-4 py-3 text-sm text-[var(--ink-soft)]">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-3 text-sm text-[var(--ink-soft)]">
           <Loader2 className="size-4 animate-spin" />
           <span>正在加载人机验证...</span>
         </div>

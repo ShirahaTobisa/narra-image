@@ -15,12 +15,12 @@ export default function Loading() {
 
       <section className="relative z-10 flex flex-col items-center gap-10" aria-label="Narra Image 正在加载">
         {/* 中心玻璃态载体 */}
-        <div className="relative flex size-36 items-center justify-center rounded-[2.5rem] border border-white/60 bg-white/40 shadow-[0_32px_80px_rgba(217,100,58,0.18)] backdrop-blur-2xl transition-all duration-500 hover:scale-105">
+        <div className="relative flex size-36 items-center justify-center rounded-[2.5rem] border border-[var(--paper)]/60 bg-[var(--paper)]/40 shadow-[0_32px_80px_rgba(217,100,58,0.18)] backdrop-blur-2xl transition-all duration-500 hover:scale-105">
           {/* 外圈光环旋转 */}
           <div className="absolute -inset-1 rounded-[2.75rem] bg-gradient-to-tr from-rose-400 via-amber-300 to-sky-400 opacity-60 blur-md animate-[spin_4s_linear_infinite]" />
-          <div className="absolute inset-0 rounded-[2.5rem] border border-white/80" />
+          <div className="absolute inset-0 rounded-[2.5rem] border border-[var(--paper)]/80" />
           
-          <div className="relative z-10 flex size-full items-center justify-center rounded-[2.5rem] bg-white/20 backdrop-blur-md">
+          <div className="relative z-10 flex size-full items-center justify-center rounded-[2.5rem] bg-[var(--paper)]/20 backdrop-blur-md">
             <Image
               src="/logo.png"
               alt="Narra Image"

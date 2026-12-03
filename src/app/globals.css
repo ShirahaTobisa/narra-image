@@ -11,6 +11,9 @@
   --accent-soft: #f1b99a;
   --line: rgba(47, 30, 16, 0.12);
   --shadow: 0 22px 70px rgba(94, 58, 33, 0.12);
+  --paper: #ffffff;
+  --paper-warm: #fffaf2;
+  --on-ink: #ffffff;
   --font-bricolage:
     "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
     "Noto Sans SC", sans-serif;
@@ -28,6 +31,144 @@
   --font-sans: var(--font-bricolage);
   --font-serif: var(--font-cormorant);
   --font-mono: var(--font-mono);
+}
+
+/* 深色模式：<html data-theme="dark"> 时换下面这套颜色（由 layout.tsx 里的主题脚本写入）。
+   后台不跟随，页面里有 .admin-console 时一律浅色。 */
+@custom-variant dark (&:where(:root[data-theme="dark"]:not(:has(.admin-console)) *));
+
+:root[data-theme="dark"]:not(:has(.admin-console)) {
+  color-scheme: dark;
+  --surface: #16120f;
+  --surface-strong: #251e19;
+  --card: rgba(38, 31, 26, 0.84);
+  --card-strong: rgba(44, 36, 30, 0.95);
+  --ink: #f2ebe3;
+  --ink-soft: #b5a799;
+  --accent-soft: #6f3c26;
+  --line: rgba(255, 235, 215, 0.12);
+  --shadow: 0 22px 70px rgba(0, 0, 0, 0.45);
+  --paper: #2c241e;
+  --paper-warm: #2c241e;
+  --on-ink: #16120f;
+
+  /* 红黄绿蓝提示：浅色底换成半透明色块，深色字换成浅色字 */
+  --color-rose-50: oklch(64.5% 0.246 16.439 / 0.12);
+  --color-rose-100: oklch(64.5% 0.246 16.439 / 0.18);
+  --color-rose-200: oklch(71.2% 0.194 13.428 / 0.3);
+  --color-rose-700: oklch(81% 0.117 11.638);
+  --color-red-50: oklch(63.7% 0.237 25.331 / 0.12);
+  --color-red-200: oklch(70.4% 0.191 22.216 / 0.3);
+  --color-red-700: oklch(80.8% 0.114 19.571);
+  --color-orange-50: oklch(70.5% 0.213 47.604 / 0.12);
+  --color-orange-200: oklch(75% 0.183 55.934 / 0.3);
+  --color-orange-700: oklch(83.7% 0.128 66.29);
+  --color-amber-50: oklch(76.9% 0.188 70.08 / 0.12);
+  --color-amber-200: oklch(82.8% 0.189 84.429 / 0.3);
+  --color-amber-700: oklch(87.9% 0.169 91.605);
+  --color-amber-800: oklch(92.4% 0.12 95.746);
+  --color-emerald-50: oklch(69.6% 0.17 162.48 / 0.12);
+  --color-emerald-200: oklch(76.5% 0.177 163.223 / 0.3);
+  --color-emerald-700: oklch(84.5% 0.143 164.978);
+  --color-emerald-800: oklch(90.5% 0.093 164.15);
+  --color-sky-50: oklch(68.5% 0.169 237.323 / 0.12);
+  --color-sky-200: oklch(74.6% 0.16 232.661 / 0.3);
+  --color-sky-800: oklch(90.1% 0.058 230.902);
+
+  background:
+    radial-gradient(circle at top left, rgba(217, 100, 58, 0.1), transparent 28%),
+    radial-gradient(circle at right 20%, rgba(154, 119, 199, 0.08), transparent 20%),
+    linear-gradient(180deg, #1a1511 0%, #120e0b 100%);
+
+  /* 下面是浅色下写死了亮色的几处装饰，换成深色版 */
+  & body {
+    background: none;
+  }
+
+  & body::before {
+    opacity: 0.2;
+  }
+
+  & .composer-silk {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 96%, transparent), color-mix(in srgb, var(--surface-strong) 94%, transparent));
+  }
+
+  & .composer-silk::before,
+  & .composer-silk::after {
+    display: none;
+  }
+
+  & .works-surface .studio-card {
+    background: var(--card-strong);
+    box-shadow: var(--shadow);
+  }
+
+  & .works-surface input,
+  & .works-surface select {
+    background: var(--paper);
+  }
+
+  & .premium-scrollbar {
+    scrollbar-color: rgba(255, 235, 215, 0.18) transparent;
+  }
+
+  & .premium-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 235, 215, 0.16);
+  }
+
+  & .premium-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 235, 215, 0.3);
+  }
+
+  & .auth-page {
+    background-image:
+      radial-gradient(rgba(217, 100, 58, 0.14) 1px, transparent 1px),
+      radial-gradient(circle at 84% 74%, rgba(154, 119, 199, 0.12), transparent 22%),
+      linear-gradient(145deg, #1b1612 0%, #16120f 48%, #120e0b 100%);
+    background-size: 12px 12px, cover, cover;
+  }
+
+  & .auth-eyebrow,
+  & .auth-collapse {
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+  }
+
+  & .auth-input,
+  & .auth-oauth-btn,
+  & .auth-collapse[open] {
+    background: color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+
+  & .auth-input:focus,
+  & .auth-oauth-btn:hover,
+  & .auth-submit-btn:hover:not(:disabled) {
+    background: var(--paper);
+  }
+
+  & .auth-input::placeholder {
+    color: color-mix(in srgb, var(--ink-soft) 60%, transparent);
+  }
+
+  & .auth-submit-btn {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+  }
+
+  & .auth-submit-btn::before {
+    background: rgba(255, 235, 215, 0.06);
+  }
+
+  & .auth-submit-btn::after {
+    border-color: rgba(255, 235, 215, 0.08);
+  }
+
+  & .skeleton-shimmer {
+    background-image: linear-gradient(90deg, var(--surface-strong) 0%, rgba(255, 235, 215, 0.06) 50%, var(--surface-strong) 100%);
+  }
+
+  & .route-transition-gate-panel {
+    background-image: linear-gradient(180deg, #1b1612 0%, #120e0b 100%);
+  }
 }
 
 * {

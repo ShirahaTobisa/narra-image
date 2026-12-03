@@ -20,7 +20,7 @@ export default async function PromptsPage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#f5efe6]">
+    <main className="min-h-screen bg-[var(--surface)]">
       <SiteHeader
         activeHref="/prompts"
         currentUser={user ? serializeUser(user) : null}

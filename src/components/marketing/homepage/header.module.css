@@ -9,12 +9,12 @@
 .github { display: none; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--home-border); border-radius: 50%; color: var(--home-muted); transition: border-color 0.2s, color 0.2s; }
 .github:hover { border-color: var(--home-accent); color: var(--home-accent); }
 .github svg { width: 13px; height: 13px; }
-.navigation { display: none; flex: none; align-items: center; padding: 4px; border: 1px solid #dfd5c7cc; border-radius: 999px; background: #efeae1e6; }
+.navigation { display: none; flex: none; align-items: center; padding: 4px; border: 1px solid var(--home-rule); border-radius: 999px; background: color-mix(in srgb, var(--home-fill) 90%, transparent); }
 .navigation a { min-height: 32px; padding: 7px 12px; border-radius: 999px; color: var(--home-muted); font-size: 12px; line-height: 1.5; font-weight: 500; white-space: nowrap; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
 .navigation a[aria-current="page"] { background: var(--home-card); color: var(--home-ink); font-weight: 600; box-shadow: 0 1px 2px #1f1b180d; }
 .navigation a:hover { color: var(--home-ink); }
 .account { margin-left: auto; flex: none; }
-.credits { display: flex; flex: none; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid #dfd5c7cc; border-radius: 999px; background: #faf8f4e6; color: var(--home-muted); font-size: 12px; line-height: 1.5; }
+.credits { display: flex; flex: none; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--home-rule); border-radius: 999px; background: color-mix(in srgb, var(--home-card) 90%, transparent); color: var(--home-muted); font-size: 12px; line-height: 1.5; }
 .credits span { display: none; }
 .credits strong { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--home-accent); }
 .checkIn, .pet, .logout { display: none; flex: none; }
@@ -24,7 +24,7 @@
 .login { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 15px; border-radius: 999px; background: var(--home-ink); color: var(--home-card); font-size: 12px; font-weight: 600; text-decoration: none; transition: background-color 0.2s; }
 .login:hover { background: var(--home-accent); }
 .mobileNav { display: flex; flex: none; }
-.menuTrigger { display: flex; width: 38px; height: 38px; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--home-border); border-radius: 50%; background: #faf8f4b3; color: var(--home-muted); }
+.menuTrigger { display: flex; width: 38px; height: 38px; flex: none; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--home-border); border-radius: 50%; background: color-mix(in srgb, var(--home-card) 70%, transparent); color: var(--home-muted); }
 .menuTrigger:hover { color: var(--home-accent); border-color: var(--home-accent); }
 .menuTrigger svg { width: 18px; height: 18px; }
 .portal { position: fixed; inset: 0; z-index: 200; }
@@ -33,7 +33,7 @@
 .drawerHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--home-border); }
 .drawerLinks { display: flex; flex: 1 0 auto; flex-direction: column; gap: 4px; padding-block: 16px; }
 .drawerLinks a { display: flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid transparent; border-radius: 12px; color: var(--home-muted); font-size: 14px; font-weight: 500; text-decoration: none; }
-.drawerLinks a:hover { color: var(--home-ink); background: #ede6db80; }
+.drawerLinks a:hover { color: var(--home-ink); background: color-mix(in srgb, var(--home-linen) 50%, transparent); }
 .drawerLinks a[aria-current="page"] { border-color: var(--home-border); background: var(--home-card); color: var(--home-ink); }
 .drawerLinks svg { width: 15px; height: 15px; color: var(--home-accent); }
 .drawerAccount { flex: none; padding-top: 16px; border-top: 1px solid var(--home-border); }
@@ -75,3 +75,6 @@
   .login { padding-inline: 12px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .headerScope *, .headerScope *::before, .headerScope *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+
+/* 顶栏外壳在 .scope 外面，深色时直接用全站变量 */
+:global(:root[data-theme="dark"]) .shell { border-bottom-color: var(--line); background: color-mix(in srgb, var(--surface) 85%, transparent); }

@@ -75,17 +75,17 @@ export const VideoComposer = forwardRef<HTMLTextAreaElement, VideoComposerProps>
     } = props;
 
     return (
-      <aside className="flex h-full w-full max-w-sm shrink-0 flex-col overflow-y-auto border-r border-[var(--line)]/70 bg-[#fffaf2]/60 px-5 py-6 backdrop-blur-md">
+      <aside className="flex h-full w-full max-w-sm shrink-0 flex-col overflow-y-auto border-r border-[var(--line)]/70 bg-[var(--paper-warm)]/60 px-5 py-6 backdrop-blur-md">
         <h2 className="mb-4 text-base font-semibold text-[var(--ink)]">视频参数</h2>
 
         {/* 类型切换 */}
-        <div role="group" aria-label="生成模式" className="mb-4 flex items-center rounded-xl border border-[var(--line)] bg-[#f7efe4]/78 p-1 shadow-sm">
+        <div role="group" aria-label="生成模式" className="mb-4 flex items-center rounded-xl border border-[var(--line)] bg-[var(--surface)]/78 p-1 shadow-sm">
           <button
             type="button"
             aria-pressed={generationType === "text_to_video"}
             onClick={() => onChangeGenerationType("text_to_video")}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-              generationType === "text_to_video" ? "bg-white text-black shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+              generationType === "text_to_video" ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
             }`}
           >
             <Type className="size-3.5" /> 文生视频
@@ -98,7 +98,7 @@ export const VideoComposer = forwardRef<HTMLTextAreaElement, VideoComposerProps>
               if (!referenceImage) fileInputRef.current?.click();
             }}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-              generationType === "image_to_video" ? "bg-white text-black shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+              generationType === "image_to_video" ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
             }`}
           >
             <Film className="size-3.5" /> 图生视频
@@ -134,7 +134,7 @@ export const VideoComposer = forwardRef<HTMLTextAreaElement, VideoComposerProps>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line)] bg-[#f7efe4]/45 text-xs text-[var(--ink-soft)] transition hover:bg-[#f7efe4]/70"
+                className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)]/45 text-xs text-[var(--ink-soft)] transition hover:bg-[var(--surface)]/70"
               >
                 <ImagePlus className="size-6" />
                 上传首帧 / 参考图
@@ -151,7 +151,7 @@ export const VideoComposer = forwardRef<HTMLTextAreaElement, VideoComposerProps>
           maxLength={GENERATION_PROMPT_MAX_LENGTH}
           onChange={(e) => onChangePrompt(e.target.value)}
           placeholder="描述你想生成的视频画面、镜头与动态…"
-          className="mb-4 min-h-[96px] w-full resize-none rounded-xl border border-[var(--line)] bg-white/70 px-3 py-2.5 text-sm leading-6 text-[var(--ink)] outline-none placeholder:text-[#8d7d6f]/70 focus:border-[var(--accent)]"
+          className="mb-4 min-h-[96px] w-full resize-none rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 px-3 py-2.5 text-sm leading-6 text-[var(--ink)] outline-none placeholder:text-[#8d7d6f]/70 focus:border-[var(--accent)]"
           rows={4}
         />
 
@@ -239,7 +239,7 @@ function ParamSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-white/70 px-3 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none focus:border-[var(--accent)]"
+        className="w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 px-3 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none focus:border-[var(--accent)]"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

@@ -145,7 +145,7 @@ export function WorkShowcaseControls({
                 setShowAuthorPublic(false);
                 setShowSubmitModal(true);
               }}
-              className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent)] disabled:opacity-60"
+              className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--on-ink)] transition hover:bg-[var(--accent)] disabled:opacity-60"
             >
               {isPending ? "处理中..." : "投稿首页"}
             </button>
@@ -247,7 +247,7 @@ export function WorkShowcaseControls({
                     showAuthorPublic,
                   })
                 }
-                className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent)] disabled:opacity-60"
+                className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--on-ink)] transition hover:bg-[var(--accent)] disabled:opacity-60"
               >
                 {isPending ? "提交中..." : "确认投稿"}
               </button>

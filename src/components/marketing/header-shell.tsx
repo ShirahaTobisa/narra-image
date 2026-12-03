@@ -12,7 +12,7 @@ const DELTA = 6;
 
 type HeaderShellProps = { children: ReactNode; variant?: HeaderVariant };
 const variantStyles: Record<HeaderVariant, string> = {
-  default: "sticky top-0 z-30 border-b border-[var(--line)] bg-[#f5efe6]/92 shadow-[0_10px_35px_rgba(84,52,29,0.06)] backdrop-blur-2xl transition-transform duration-200 ease-out",
+  default: "sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--surface)]/92 shadow-[0_10px_35px_rgba(84,52,29,0.06)] backdrop-blur-2xl transition-transform duration-200 ease-out",
   home: homeStyles.shell,
 };
 

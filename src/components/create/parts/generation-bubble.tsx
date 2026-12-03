@@ -74,7 +74,7 @@ export function GenerationBubble({
       className="generation-bubble space-y-6"
     >
       <div className="flex gap-3 sm:gap-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[#efe4d4] text-xs font-semibold text-[#3a281d] shadow-sm sm:size-10 sm:text-sm">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] text-xs font-semibold text-[var(--ink)] shadow-sm sm:size-10 sm:text-sm">
           You
         </div>
         <div className="flex max-w-[calc(100%-2.5rem)] flex-col gap-2 sm:max-w-[85%]">
@@ -84,7 +84,7 @@ export function GenerationBubble({
               {generation.generationType === "image_to_image" ? "图生图" : "文生图"}
             </span>
           </div>
-          <div className="whitespace-pre-wrap break-words rounded-[1.15rem] rounded-tl-md border border-[var(--line)] bg-[#fffaf2]/82 px-4 py-3 text-sm leading-relaxed text-[var(--ink)] shadow-[0_10px_24px_rgba(84,52,29,0.08)] sm:px-5 sm:py-3.5">
+          <div className="whitespace-pre-wrap break-words rounded-[1.15rem] rounded-tl-md border border-[var(--line)] bg-[var(--paper-warm)]/82 px-4 py-3 text-sm leading-relaxed text-[var(--ink)] shadow-[0_10px_24px_rgba(84,52,29,0.08)] sm:px-5 sm:py-3.5">
             {generation.prompt}
             {!sourcesReusable && <p className="mt-2 text-xs text-[var(--ink-soft)]">参考图已过期或不可用，提示词和参数仍可复用。</p>}
             {sourceUrls.length > 0 && (
@@ -121,7 +121,7 @@ export function GenerationBubble({
 
           {generation.status === "pending" ? (
             <div className="flex flex-col gap-2">
-              <div className="relative flex w-full max-w-[18rem] items-center gap-3.5 overflow-hidden rounded-[1.15rem] border border-[var(--line)] bg-gradient-to-r from-[#fffaf2]/90 to-[#fdf6e9]/90 px-4 py-3.5 shadow-sm backdrop-blur-xl skeleton-shimmer" role="status" aria-label="图片生成中">
+              <div className="relative flex w-full max-w-[18rem] items-center gap-3.5 overflow-hidden rounded-[1.15rem] border border-[var(--line)] bg-gradient-to-r from-[var(--paper-warm)]/90 to-[var(--paper-warm)]/90 px-4 py-3.5 shadow-sm backdrop-blur-xl skeleton-shimmer" role="status" aria-label="图片生成中">
                 <div className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 via-amber-300 to-sky-400 shadow-[0_4px_12px_rgba(217,100,58,0.25)] animate-pulse">
                   <Sparkles className="size-4 text-white" />
                 </div>
@@ -156,7 +156,7 @@ export function GenerationBubble({
                 )}
                 {durationLabel && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--line)]/70 bg-[#fffaf2]/70 px-2 py-0.5"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--line)]/70 bg-[var(--paper-warm)]/70 px-2 py-0.5"
                     title="从提交任务到结果写入完成的总耗时"
                   >
                     <Clock3 className="size-3" />
@@ -180,7 +180,7 @@ export function GenerationBubble({
                   return (
                     <div
                       key={image.id}
-                      className="group relative overflow-hidden rounded-[1.15rem] border border-[var(--line)] bg-[#fffaf2]/90 shadow-[0_16px_34px_rgba(84,52,29,0.12)]"
+                      className="group relative overflow-hidden rounded-[1.15rem] border border-[var(--line)] bg-[var(--paper-warm)]/90 shadow-[0_16px_34px_rgba(84,52,29,0.12)]"
                     >
                       <div
                         className="relative overflow-hidden bg-[var(--surface-strong)]/40"
@@ -216,13 +216,13 @@ export function GenerationBubble({
                           </span>
                         </div>
                       )}
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-[var(--line)]/50 bg-[#fffaf2]/88 px-2.5 py-2">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-[var(--line)]/50 bg-[var(--paper-warm)]/88 px-2.5 py-2">
                         <div className="grid min-w-0 grid-cols-2 gap-1.5">
                           <button
                             type="button"
                             disabled={!imageAvailable}
                             onClick={() => onUseForEdit(image.url)}
-                            className="relative z-10 inline-flex min-h-8 min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-full border border-[var(--line)] bg-[#f3eadc] px-2 py-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[#fff6e8] hover:text-[var(--accent)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                            className="relative z-10 inline-flex min-h-8 min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--paper-warm)] hover:text-[var(--accent)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                           >
                             <ImagePlus className="size-3.5 shrink-0" />
                             <span className="whitespace-nowrap">加入编辑</span>
@@ -231,7 +231,7 @@ export function GenerationBubble({
                             <button
                               type="button"
                               onClick={() => onReuseConfig(generation)}
-                              className="relative z-10 inline-flex min-h-8 min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-full border border-[var(--line)] bg-white/70 px-2 py-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[#fff6e8] hover:text-[var(--accent)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                              className="relative z-10 inline-flex min-h-8 min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-full border border-[var(--line)] bg-[var(--paper)]/70 px-2 py-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--paper-warm)] hover:text-[var(--accent)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                             >
                               <SlidersHorizontal className="size-3.5 shrink-0" />
                               <span className="whitespace-nowrap">复用配置</span>

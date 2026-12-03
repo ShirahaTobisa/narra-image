@@ -75,7 +75,7 @@ export function VideoWorksSection({ initialVideos }: { initialVideos: MyVideoIte
                 type="button"
                 disabled={busyId === video.id}
                 onClick={() => act(video.id, "withdraw")}
-                className="rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold text-[var(--ink-soft)] transition hover:bg-[#f7efe4] disabled:opacity-50"
+                className="rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold text-[var(--ink-soft)] transition hover:bg-[var(--surface)] disabled:opacity-50"
               >
                 撤回
               </button>

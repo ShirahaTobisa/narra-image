@@ -73,7 +73,7 @@ export function ChatPane({ stream, composer, focusRequest, history, children }: 
   return (
     <>
       {history?.conversationId && (history.hasMore || history.error || history.loading) && (
-        <div className="relative z-10 shrink-0 space-y-2 border-b border-[var(--line)]/50 bg-[#fffaf2]/70 px-4 py-3 text-center text-sm text-[var(--ink-soft)]">
+        <div className="relative z-10 shrink-0 space-y-2 border-b border-[var(--line)]/50 bg-[var(--paper-warm)]/70 px-4 py-3 text-center text-sm text-[var(--ink-soft)]">
           {history.error && (
             <Alert variant="error">
               {history.error}
@@ -85,7 +85,7 @@ export function ChatPane({ stream, composer, focusRequest, history, children }: 
               type="button"
               disabled={history.loading || history.loadingOlder}
               onClick={() => void history.onLoadOlder()}
-              className="rounded-full border border-[var(--line)] bg-white/80 px-4 py-1.5 font-medium transition hover:bg-white disabled:opacity-50"
+              className="rounded-full border border-[var(--line)] bg-[var(--paper)]/80 px-4 py-1.5 font-medium transition hover:bg-[var(--paper)] disabled:opacity-50"
             >
               {history.loadingOlder ? "正在加载更早记录..." : "加载更早记录"}
             </button>

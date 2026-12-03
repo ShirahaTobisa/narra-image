@@ -147,10 +147,10 @@ export function PetToggle() {
                     "flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1.5 py-2 text-[11px] transition " +
                     (active
                       ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
-                      : "border-transparent text-[var(--ink-soft)] hover:border-[var(--line)] hover:bg-white/50 hover:text-[var(--ink)]")
+                      : "border-transparent text-[var(--ink-soft)] hover:border-[var(--line)] hover:bg-[var(--paper)]/50 hover:text-[var(--ink)]")
                   }
                 >
-                  <span className="grid size-11 place-items-center rounded-full bg-white/50">
+                  <span className="grid size-11 place-items-center rounded-full bg-[var(--paper)]/50">
                     <img
                       src={pet.thumbUrl}
                       alt=""

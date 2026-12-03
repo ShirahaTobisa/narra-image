@@ -60,7 +60,7 @@ export default async function VideoPage() {
   }));
 
   return (
-    <main className="flex h-[100dvh] flex-col overflow-hidden bg-[#f5efe6]">
+    <main className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--surface)]">
       <SiteHeader currentUser={currentUser} showCheckIn={false} activeHref="/video" />
 
       <section className="relative flex flex-1 flex-col overflow-hidden">

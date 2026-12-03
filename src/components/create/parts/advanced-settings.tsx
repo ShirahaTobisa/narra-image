@@ -116,14 +116,14 @@ export function AdvancedSettings({
           className="max-h-[42vh] overflow-y-auto md:max-h-[42vh] max-md:max-h-none max-md:overflow-visible rounded-b-[1.25rem] border-t border-[var(--line)]/50 bg-[var(--surface)]/50 p-3 sm:max-h-[52vh] sm:rounded-b-[2rem] sm:p-5"
         >
           {allowCustomProvider && (
-          <section className="mb-4 rounded-2xl border border-[var(--line)]/70 bg-[#fffaf2]/58 p-3 shadow-sm sm:p-4">
+          <section className="mb-4 rounded-2xl border border-[var(--line)]/70 bg-[var(--paper-warm)]/58 p-3 shadow-sm sm:p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <span className="block text-xs font-medium text-[var(--ink-soft)]">渠道来源</span>
                 <div
                   role="group"
                   aria-label="渠道来源"
-                  className="mt-2 flex w-full rounded-xl border border-[var(--line)] bg-[#f7efe4]/72 p-1 sm:w-auto"
+                  className="mt-2 flex w-full rounded-xl border border-[var(--line)] bg-[var(--surface)]/72 p-1 sm:w-auto"
                 >
                   <button
                     type="button"
@@ -131,7 +131,7 @@ export function AdvancedSettings({
                     onClick={() => onChangeProviderMode("built_in")}
                     className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-none sm:px-4 ${
                       providerMode === "built_in"
-                        ? "bg-white text-black shadow-sm"
+                        ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm"
                         : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -143,7 +143,7 @@ export function AdvancedSettings({
                     onClick={() => onChangeProviderMode("custom")}
                     className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-none sm:px-4 ${
                       providerMode === "custom"
-                        ? "bg-white text-black shadow-sm"
+                        ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm"
                         : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -242,7 +242,7 @@ export function AdvancedSettings({
                       type="button"
                       onClick={onProbeCustomProviderModels}
                       disabled={customProviderProbePending}
-                      className="rounded-xl border border-[var(--line)] bg-white/70 px-3 py-2 text-xs font-semibold text-[var(--ink)] shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 px-3 py-2 text-xs font-semibold text-[var(--ink)] shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {customProviderProbePending ? "拉取中..." : "拉取模型"}
                     </button>

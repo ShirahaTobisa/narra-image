@@ -40,7 +40,7 @@ export function VideoStage({ generation, onDownload, onRetry }: VideoStageProps)
             <button
               type="button"
               onClick={onRetry}
-              className="flex items-center gap-1.5 rounded-full border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+              className="flex items-center gap-1.5 rounded-full border border-rose-300 bg-[var(--paper)] px-4 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
             >
               <RotateCcw className="size-3.5" /> 重试
             </button>
@@ -55,7 +55,7 @@ export function VideoStage({ generation, onDownload, onRetry }: VideoStageProps)
               poster={video.posterUrl ?? undefined}
               controls
               playsInline
-              className="w-full rounded-2xl border-[6px] border-white bg-black shadow-[0_18px_40px_rgba(84,52,29,0.18)]"
+              className="w-full rounded-2xl border-[6px] border-[var(--paper)] bg-black shadow-[0_18px_40px_rgba(84,52,29,0.18)]"
             />
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <button

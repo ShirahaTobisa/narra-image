@@ -41,7 +41,7 @@ export function SessionSidebar({
       <aside
         aria-label="对话导航"
         className={cn(
-          "fixed z-40 flex h-full w-72 shrink-0 flex-col bg-[#f6efe6]/82 backdrop-blur-xl transition-transform duration-200 ease-out md:relative md:z-0 xl:w-80",
+          "fixed z-40 flex h-full w-72 shrink-0 flex-col bg-[var(--surface)]/82 backdrop-blur-xl transition-transform duration-200 ease-out md:relative md:z-0 xl:w-80",
           open ? "translate-x-0" : "-translate-x-full md:translate-x-0",
         )}
       >
@@ -49,13 +49,13 @@ export function SessionSidebar({
           <button
             type="button"
             onClick={onNewConversation}
-            className="flex flex-1 items-center justify-between rounded-[1.15rem] bg-[#24170f] px-5 py-4 text-sm font-semibold text-white shadow-[0_16px_34px_rgba(36,23,15,0.2)] transition hover:-translate-y-0.5 hover:bg-[var(--accent)]"
+            className="flex flex-1 items-center justify-between rounded-[1.15rem] bg-[var(--ink)] px-5 py-4 text-sm font-semibold text-[var(--on-ink)] shadow-[0_16px_34px_rgba(36,23,15,0.2)] transition hover:-translate-y-0.5 hover:bg-[var(--accent)]"
           >
             <span className="inline-flex items-center gap-2">
               <SquarePen aria-hidden className="size-4" />
               新建对话
             </span>
-            <span aria-hidden className="text-lg leading-none text-[#f1b99a]">✦</span>
+            <span aria-hidden className="text-lg leading-none text-[var(--accent-soft)]">✦</span>
           </button>
           <button
             type="button"
@@ -66,10 +66,10 @@ export function SessionSidebar({
             <PanelLeftClose aria-hidden className="size-4" />
           </button>
         </div>
-        <div className="px-4 pb-2 text-sm font-semibold text-[#3a281d]">对话历史</div>
+        <div className="px-4 pb-2 text-sm font-semibold text-[var(--ink)]">对话历史</div>
         <div className="premium-scrollbar flex-1 overflow-y-auto px-4 pb-4">
           {sessions.length === 0 ? (
-            <div className="flex h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[#fffaf2]/42 text-center">
+            <div className="flex h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-[var(--paper-warm)]/42 text-center">
               <MessageSquare aria-hidden className="size-6 text-[var(--ink-soft)] opacity-30 mb-2" />
               <p className="text-xs text-[var(--ink-soft)]">暂无会话记录</p>
             </div>
@@ -81,8 +81,8 @@ export function SessionSidebar({
                   className={cn(
                     "group flex w-full cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 text-left shadow-sm transition",
                     activeSessionId === session.id
-                      ? "border-[#c78f55] bg-[#fff5e6] shadow-[0_12px_26px_rgba(84,52,29,0.1)]"
-                      : "border-transparent bg-[#fffaf2]/48 hover:border-[var(--line)] hover:bg-[#fffaf2]/80",
+                      ? "border-[#c78f55] bg-[var(--paper-warm)] shadow-[0_12px_26px_rgba(84,52,29,0.1)]"
+                      : "border-transparent bg-[var(--paper-warm)]/48 hover:border-[var(--line)] hover:bg-[var(--paper-warm)]/80",
                   )}
                   onClick={() => onSwitchSession(session.id)}
                 >

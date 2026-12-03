@@ -268,7 +268,7 @@ export function VideoStudio({
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[linear-gradient(180deg,#faf6ef_0%,#f2e9dc_100%)]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[linear-gradient(180deg,#faf6ef_0%,#f2e9dc_100%)] dark:bg-none dark:bg-[var(--surface)]">
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <VideoComposer
           ref={textareaRef}

@@ -16,7 +16,7 @@ type VideoHistoryRailProps = {
 
 export function VideoHistoryRail({ generations, selectedId, onSelect }: VideoHistoryRailProps) {
   return (
-    <section id="video-history" aria-labelledby="video-history-title" className="shrink-0 border-t border-[var(--line)]/60 bg-[#f6efe6]/82 px-4 py-3 backdrop-blur-md">
+    <section id="video-history" aria-labelledby="video-history-title" className="shrink-0 border-t border-[var(--line)]/60 bg-[var(--surface)]/82 px-4 py-3 backdrop-blur-md">
       <div className="mb-1 flex items-center justify-between gap-3">
         <h2 id="video-history-title" className="text-sm font-semibold text-[var(--ink)]">我的视频</h2>
         <Link href="/works#my-videos" className="text-xs font-medium text-[var(--accent)] hover:underline">查看视频作品</Link>
@@ -33,10 +33,10 @@ export function VideoHistoryRail({ generations, selectedId, onSelect }: VideoHis
               onClick={() => onSelect(generation.id)}
               title={generation.prompt}
               aria-pressed={generation.id === selectedId}
-              className={cn("flex w-64 shrink-0 overflow-hidden rounded-lg border-2 bg-white/65 text-left transition",
+              className={cn("flex w-64 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--paper)]/65 text-left transition",
                 generation.id === selectedId ? "border-[var(--accent)]" : "border-transparent hover:border-[var(--line)]")}
             >
-              <span className="w-20 shrink-0 bg-[#cfc6b8]">
+              <span className="w-20 shrink-0 bg-[var(--surface-strong)]">
                 {video?.posterUrl ? (
                   <img src={video.posterUrl} alt="" className="size-full object-cover" loading="lazy" />
                 ) : video ? (

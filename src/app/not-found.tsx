@@ -20,7 +20,7 @@ export default function NotFound() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-medium text-white shadow-md transition-all duration-200 ease-out hover:bg-[var(--accent)] hover:shadow-lg"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-medium text-[var(--on-ink)] shadow-md transition-all duration-200 ease-out hover:bg-[var(--accent)] hover:shadow-lg"
           >
             <Home className="size-4" aria-hidden />
             回首页

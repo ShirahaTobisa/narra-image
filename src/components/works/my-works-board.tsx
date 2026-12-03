@@ -271,7 +271,7 @@ export function MyWorksBoard({
         <div>
           <Link
             href="/create"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent)]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-[var(--on-ink)] transition hover:bg-[var(--accent)]"
           >
             去创作台
           </Link>
@@ -294,8 +294,8 @@ export function MyWorksBoard({
                   onClick={() => setActiveFilter(filter)}
                   className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
                     activeFilter === filter
-                      ? "bg-[#eadfce] text-[var(--ink)] shadow-sm"
-                      : "text-[var(--ink-soft)] hover:bg-white/60 hover:text-[var(--ink)]"
+                      ? "bg-[var(--surface-strong)] text-[var(--ink)] shadow-sm"
+                      : "text-[var(--ink-soft)] hover:bg-[var(--paper)]/60 hover:text-[var(--ink)]"
                   }`}
                 >
                   <span>{filterLabels[filter]}</span>
@@ -320,7 +320,7 @@ export function MyWorksBoard({
                   onChange={(event) =>
                     setActiveFilter(event.target.value as WorkFilter)
                   }
-                  className="rounded-lg border border-[var(--line)] bg-white/70 px-3 py-2 text-[var(--ink)] outline-none"
+                  className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/70 px-3 py-2 text-[var(--ink)] outline-none"
                 >
                   <option value="all">全部</option>
                   <option value="private">私有</option>
@@ -329,10 +329,10 @@ export function MyWorksBoard({
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-2 text-xs text-[var(--ink-soft)]">
-                <span className="rounded-lg border border-[var(--line)] bg-white/55 px-3 py-2">
+                <span className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/55 px-3 py-2">
                   已加载 {items.length}
                 </span>
-                <span className="rounded-lg border border-[var(--line)] bg-white/55 px-3 py-2">
+                <span className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/55 px-3 py-2">
                   命中 {filteredItems.length}
                 </span>
               </div>
@@ -342,7 +342,7 @@ export function MyWorksBoard({
 
         <section className="studio-card min-w-0 overflow-hidden p-3 md:p-4">
           <div className="flex flex-col gap-3 border-b border-[var(--line)] pb-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex xl:hidden overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-[var(--line)] bg-[#f4eadc] p-1 gap-1">
+            <div className="flex xl:hidden overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] p-1 gap-1">
               {(["all", "private", "pending", "featured"] as WorkFilter[]).map(
                 (filter) => (
                   <button
@@ -351,7 +351,7 @@ export function MyWorksBoard({
                     onClick={() => setActiveFilter(filter)}
                     className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition ${
                       activeFilter === filter
-                        ? "bg-[#fffaf2] text-[var(--ink)] shadow-sm"
+                        ? "bg-[var(--paper-warm)] text-[var(--ink)] shadow-sm"
                         : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -368,13 +368,13 @@ export function MyWorksBoard({
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="搜索作品或提示词"
-                  className="h-11 w-full rounded-lg border border-[var(--line)] bg-[#fffaf2]/76 pl-10 pr-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:bg-white"
+                  className="h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--paper-warm)]/76 pl-10 pr-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:bg-[var(--paper)]"
                 />
               </label>
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="xl:hidden flex items-center justify-center size-11 shrink-0 rounded-lg border border-[var(--line)] bg-[#fffaf2]/76 text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--accent)] transition"
+                className="xl:hidden flex items-center justify-center size-11 shrink-0 rounded-lg border border-[var(--line)] bg-[var(--paper-warm)]/76 text-[var(--ink-soft)] hover:text-[var(--ink)] hover:border-[var(--accent)] transition"
                 aria-label="高级筛选"
               >
                 <Filter className="size-5" />
@@ -400,7 +400,7 @@ export function MyWorksBoard({
                     setSelectedWorkId(work.id);
                     setIsMobileDetailOpen(true);
                   }}
-                  className={`group cursor-pointer overflow-hidden rounded-xl border bg-[#fffaf2]/80 p-2 shadow-[0_12px_30px_rgba(94,58,33,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(94,58,33,0.12)] ${
+                  className={`group cursor-pointer overflow-hidden rounded-xl border bg-[var(--paper-warm)]/80 p-2 shadow-[0_12px_30px_rgba(94,58,33,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(94,58,33,0.12)] ${
                     selectedWork?.id === work.id
                       ? "border-[var(--accent)]"
                       : "border-[var(--line)]"
@@ -472,7 +472,7 @@ export function MyWorksBoard({
               ))}
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-white/45 px-5 py-12 text-center text-sm text-[var(--ink-soft)]">
+            <div className="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--paper)]/45 px-5 py-12 text-center text-sm text-[var(--ink-soft)]">
               没有匹配的作品。
             </div>
           )}
@@ -497,7 +497,7 @@ export function MyWorksBoard({
                 type="button"
                 onClick={() => void handleLoadMore()}
                 disabled={isLoadingMore}
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-[var(--on-ink)] shadow-md transition hover:bg-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoadingMore ? (
                   <>
@@ -577,7 +577,7 @@ export function MyWorksBoard({
                 </dl>
               </div>
 
-              <div className="rounded-lg border border-[var(--line)] bg-white/58 p-3">
+              <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/58 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-[var(--ink)]">
                     提示词
@@ -600,7 +600,7 @@ export function MyWorksBoard({
                   type="button"
                   disabled={!isImageAvailable(selectedWork.availability)}
                   onClick={() => void downloadImage(selectedWork.url)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                 >
                   <Download className="size-4" />
                   下载
@@ -608,7 +608,7 @@ export function MyWorksBoard({
                 <button
                   type="button"
                   onClick={() => void handleShare(selectedWork)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                 >
                   <Share2 className="size-4" />
                   分享
@@ -616,14 +616,14 @@ export function MyWorksBoard({
                 <button
                   type="button"
                   onClick={() => setPromptWork(selectedWork)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                 >
                   <FileText className="size-4" />
                   提示词
                 </button>
                 <Link
                   href={`/works/${selectedWork.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                 >
                   <ExternalLink className="size-4" />
                   详情
@@ -735,9 +735,9 @@ export function MyWorksBoard({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] rounded-t-[2rem] bg-[#fffaf2]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md xl:hidden"
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] rounded-t-[2rem] bg-[var(--paper-warm)]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md xl:hidden"
             >
-              <div className="sticky top-0 bg-[#fffaf2]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
+              <div className="sticky top-0 bg-[var(--paper-warm)]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
                 <div className="flex justify-center mb-2">
                   <div className="w-12 h-1.5 rounded-full bg-[var(--line)]" />
                 </div>
@@ -746,7 +746,7 @@ export function MyWorksBoard({
                   <button
                     type="button"
                     onClick={() => setIsMobileDetailOpen(false)}
-                    className="rounded-full bg-white/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-white border border-[var(--line)] transition"
+                    className="rounded-full bg-[var(--paper)]/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-[var(--paper)] border border-[var(--line)] transition"
                   >
                     关闭
                   </button>
@@ -806,7 +806,7 @@ export function MyWorksBoard({
                   </dl>
                 </div>
 
-                <div className="rounded-lg border border-[var(--line)] bg-white/58 p-3">
+                <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/58 p-3">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-[var(--ink)]">
                       提示词
@@ -829,7 +829,7 @@ export function MyWorksBoard({
                     type="button"
                     disabled={!isImageAvailable(selectedWork.availability)}
                     onClick={() => void downloadImage(selectedWork.url)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                   >
                     <Download className="size-4" />
                     下载
@@ -837,7 +837,7 @@ export function MyWorksBoard({
                   <button
                     type="button"
                     onClick={() => void handleShare(selectedWork)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                   >
                     <Share2 className="size-4" />
                     分享
@@ -845,14 +845,14 @@ export function MyWorksBoard({
                   <button
                     type="button"
                     onClick={() => setPromptWork(selectedWork)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                   >
                     <FileText className="size-4" />
                     提示词
                   </button>
                   <Link
                     href={`/works/${selectedWork.id}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--paper)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
                   >
                     <ExternalLink className="size-4" />
                     详情
@@ -899,9 +899,9 @@ export function MyWorksBoard({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed inset-x-0 bottom-0 z-50 rounded-t-[2rem] bg-[#fffaf2]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md xl:hidden"
+              className="fixed inset-x-0 bottom-0 z-50 rounded-t-[2rem] bg-[var(--paper-warm)]/96 border-t border-[var(--line)] shadow-[0_-10px_35px_rgba(94,58,33,0.15)] overflow-y-auto pb-8 backdrop-blur-md xl:hidden"
             >
-              <div className="sticky top-0 bg-[#fffaf2]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
+              <div className="sticky top-0 bg-[var(--paper-warm)]/96 backdrop-blur-md pt-3 pb-1 px-6 border-b border-[var(--line)]/50 z-10">
                 <div className="flex justify-center mb-2">
                   <div className="w-12 h-1.5 rounded-full bg-[var(--line)]" />
                 </div>
@@ -913,7 +913,7 @@ export function MyWorksBoard({
                   <button
                     type="button"
                     onClick={() => setIsMobileFilterOpen(false)}
-                    className="rounded-full bg-white/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-white border border-[var(--line)] transition"
+                    className="rounded-full bg-[var(--paper)]/60 p-1 px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-[var(--paper)] border border-[var(--line)] transition"
                   >
                     完成
                   </button>
@@ -932,12 +932,12 @@ export function MyWorksBoard({
                           onClick={() => setActiveFilter(filter)}
                           className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition border ${
                             activeFilter === filter
-                              ? "bg-[#eadfce] text-[var(--ink)] border-[var(--accent)] shadow-sm"
-                              : "bg-white/60 text-[var(--ink-soft)] border-[var(--line)] hover:bg-white hover:text-[var(--ink)]"
+                              ? "bg-[var(--surface-strong)] text-[var(--ink)] border-[var(--accent)] shadow-sm"
+                              : "bg-[var(--paper)]/60 text-[var(--ink-soft)] border-[var(--line)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
                           }`}
                         >
                           <span className="font-medium">{filterLabels[filter]}</span>
-                          <span className="text-xs tabular-nums rounded-full bg-white/70 px-2 py-0.5 border border-[var(--line)]/50">
+                          <span className="text-xs tabular-nums rounded-full bg-[var(--paper)]/70 px-2 py-0.5 border border-[var(--line)]/50">
                             {filterCounts[filter]}
                           </span>
                         </button>
@@ -949,11 +949,11 @@ export function MyWorksBoard({
                 <div className="border-t border-[var(--line)]/50 pt-5">
                   <span className="text-xs text-[var(--ink-soft)] block mb-3 font-medium">数据统计</span>
                   <div className="grid grid-cols-2 gap-2 text-xs text-[var(--ink-soft)]">
-                    <div className="rounded-lg border border-[var(--line)] bg-white/55 px-3 py-2 flex justify-between">
+                    <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/55 px-3 py-2 flex justify-between">
                       <span>已加载</span>
                       <span className="font-semibold text-[var(--ink)]">{items.length} 张</span>
                     </div>
-                    <div className="rounded-lg border border-[var(--line)] bg-white/55 px-3 py-2 flex justify-between">
+                    <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)]/55 px-3 py-2 flex justify-between">
                       <span>筛选命中</span>
                       <span className="font-semibold text-[var(--ink)]">{filteredItems.length} 张</span>
                     </div>
@@ -963,7 +963,7 @@ export function MyWorksBoard({
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
-                  className="w-full mt-4 rounded-xl bg-[var(--ink)] py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-[var(--accent)]"
+                  className="w-full mt-4 rounded-xl bg-[var(--ink)] py-3.5 text-sm font-semibold text-[var(--on-ink)] shadow-md transition hover:bg-[var(--accent)]"
                 >
                   确定
                 </button>

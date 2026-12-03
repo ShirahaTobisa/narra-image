@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { CheckInButton } from "@/components/benefits/check-in-button";
 import { HeaderShell } from "@/components/marketing/header-shell";
 import { PetToggle } from "@/components/pet/pet-toggle";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { getThumbUrl } from "@/lib/image-url";
 import { MobileNav } from "@/components/marketing/mobile-nav";
 import { GITHUB_URL } from "./homepage/constants";
@@ -83,7 +84,7 @@ export async function SiteHeader({
             <span className="editorial-title shrink-0 text-xl font-semibold uppercase tracking-[0.26em] text-[#9b5a20] sm:text-2xl">
               Narra
             </span>
-            <span className="editorial-title truncate text-2xl font-semibold text-[#21170f] sm:text-3xl">
+            <span className="editorial-title truncate text-2xl font-semibold text-[var(--ink)] sm:text-3xl">
               Image
             </span>
           </Link>
@@ -106,7 +107,7 @@ export async function SiteHeader({
           </a>
         </div>
 
-        <nav className="absolute left-1/2 hidden shrink-0 -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--line)] bg-[#eee5d8]/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] lg:flex xl:left-[44.5%] 2xl:left-[43.5%]">
+        <nav className="absolute left-1/2 hidden shrink-0 -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none lg:flex xl:left-[44.5%] 2xl:left-[43.5%]">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -115,8 +116,8 @@ export async function SiteHeader({
               className={cn(
                 "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition xl:px-5",
                 activeHref === link.href
-                  ? "bg-[#fffaf2] text-[#21170f] shadow-sm ring-1 ring-[var(--line)]"
-                  : "text-[var(--ink-soft)] hover:bg-[#fffaf2]/60 hover:text-[#21170f]",
+                  ? "bg-[var(--paper-warm)] text-[var(--ink)] shadow-sm ring-1 ring-[var(--line)]"
+                  : "text-[var(--ink-soft)] hover:bg-[var(--paper-warm)]/60 hover:text-[var(--ink)]",
               )}
             >
               {link.label}
@@ -125,9 +126,13 @@ export async function SiteHeader({
         </nav>
 
         <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-2 md:gap-3">
+          {/* 手机宽度下深浅色开关在汉堡菜单里 */}
+          <span className="hidden shrink-0 lg:inline-flex">
+            <ThemeSwitch />
+          </span>
           {currentUser ? (
             <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
-              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--line)] bg-[#fffaf2]/80 px-2.5 py-1.5 text-xs shadow-[0_12px_30px_rgba(84,52,29,0.08)] backdrop-blur-xl sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
+              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--paper-warm)]/80 px-2.5 py-1.5 text-xs shadow-[0_12px_30px_rgba(84,52,29,0.08)] backdrop-blur-xl sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
                 <span className="text-[var(--ink-soft)] max-[420px]:hidden sm:hidden">积分</span>
                 <span className="hidden text-[var(--ink-soft)] sm:inline">剩余积分</span>
                 <span className="font-semibold text-[var(--accent)]">
@@ -161,7 +166,7 @@ export async function SiteHeader({
               <Link
                 href="/settings"
                 prefetch={false}
-                className="group relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#fffaf2] bg-[var(--surface-strong)] shadow-[0_12px_28px_rgba(84,52,29,0.14)] transition hover:border-[var(--accent)]"
+                className="group relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--paper-warm)] bg-[var(--surface-strong)] shadow-[0_12px_28px_rgba(84,52,29,0.14)] transition hover:border-[var(--accent)]"
                 title={displayName ?? "个人设置"}
               >
                 {currentUser.avatarUrl ? (
@@ -188,7 +193,7 @@ export async function SiteHeader({
             <Link
               href="/login"
               prefetch={false}
-              className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#21170f] px-4 py-2 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(33,23,15,0.22)] transition hover:-translate-y-0.5 hover:bg-[var(--accent)] sm:px-5 sm:py-2.5"
+              className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-[var(--on-ink)] shadow-[0_14px_30px_rgba(33,23,15,0.22)] transition hover:-translate-y-0.5 hover:bg-[var(--accent)] sm:px-5 sm:py-2.5"
             >
               登录开启
             </Link>

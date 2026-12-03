@@ -41,7 +41,7 @@ export default async function WorkDetailPage({
             poster={media.posterUrl ?? undefined}
             controls
             playsInline
-            className="w-full rounded-2xl border-[6px] border-white bg-black shadow-[0_18px_40px_rgba(84,52,29,0.18)]"
+            className="w-full rounded-2xl border-[6px] border-[var(--paper)] bg-black shadow-[0_18px_40px_rgba(84,52,29,0.18)]"
           />
           <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
             {video.showPromptPublic ? video.job.prompt : "作者未公开提示词"}

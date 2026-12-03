@@ -143,7 +143,7 @@ export function ProfileForm({
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[var(--ink)] text-white shadow-md transition hover:bg-[var(--accent)] disabled:opacity-60"
+                className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full border-2 border-[var(--paper)] bg-[var(--ink)] text-[var(--on-ink)] shadow-md transition hover:bg-[var(--accent)] disabled:opacity-60"
               >
                 {uploading ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -237,7 +237,7 @@ export function ProfileForm({
                 <a
                   key={provider.type}
                   href={`/api/auth/oauth/${provider.type}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-[var(--on-ink)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[var(--accent)]"
                 >
                   <Sparkles className="size-4" />
                   绑定 {provider.displayName}
@@ -349,7 +349,7 @@ export function ProfileForm({
             type="button"
             disabled={saving}
             onClick={() => void handleSaveProfile()}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[var(--accent)] disabled:opacity-60"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-sm font-semibold text-[var(--on-ink)] shadow-lg transition hover:-translate-y-0.5 hover:bg-[var(--accent)] disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="size-4 animate-spin" />

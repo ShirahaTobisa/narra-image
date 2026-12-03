@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { CheckInButton } from "@/components/benefits/check-in-button";
 import { PetToggle } from "@/components/pet/pet-toggle";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { getThumbUrl } from "@/lib/image-url";
 import { HomeMobileNav } from "./homepage/home-mobile-nav";
 import type { HeaderVariant } from "./homepage/types";
@@ -77,7 +78,7 @@ function DefaultMobileNav({
       {/* Hamburger Trigger Button */}
       <button
         onClick={() => setOpen(true)}
-        className="flex size-10 items-center justify-center rounded-full border border-[var(--line)] bg-[#fffaf2]/70 text-[var(--ink-soft)] shadow-sm transition hover:bg-white hover:text-[var(--ink)] focus:outline-none"
+        className="flex size-10 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper-warm)]/70 text-[var(--ink-soft)] shadow-sm transition hover:bg-[var(--paper)] hover:text-[var(--ink)] focus:outline-none"
         aria-label="打开导航菜单"
         aria-expanded={open}
       >
@@ -103,7 +104,7 @@ function DefaultMobileNav({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="fixed right-0 top-0 bottom-0 z-50 flex h-[100dvh] w-76 max-w-sm flex-col border-l border-[var(--line)] bg-[#f5efe6]/96 p-6 shadow-2xl backdrop-blur-2xl outline-none"
+              className="fixed right-0 top-0 bottom-0 z-50 flex h-[100dvh] w-76 max-w-sm flex-col border-l border-[var(--line)] bg-[var(--surface)]/96 p-6 shadow-2xl backdrop-blur-2xl outline-none"
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-5 border-b border-[var(--line)]/60">
@@ -111,13 +112,13 @@ function DefaultMobileNav({
                   <span className="editorial-title text-lg font-semibold uppercase tracking-[0.2em] text-[#9b5a20]">
                     Narra
                   </span>
-                  <span className="editorial-title text-xl font-semibold text-[#21170f]">
+                  <span className="editorial-title text-xl font-semibold text-[var(--ink)]">
                     Image
                   </span>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
-                  className="rounded-full p-1.5 text-[var(--ink-soft)] hover:bg-[#fffaf2]/80 hover:text-[var(--ink)] transition-colors focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                  className="rounded-full p-1.5 text-[var(--ink-soft)] hover:bg-[var(--paper-warm)]/80 hover:text-[var(--ink)] transition-colors focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
                   aria-label="关闭导航菜单"
                 >
                   <X className="size-5" />
@@ -137,8 +138,8 @@ function DefaultMobileNav({
                       className={cn(
                         "flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium transition duration-200 outline-none border border-transparent",
                         isActive
-                          ? "bg-[#fffaf2]/80 text-[#21170f] font-semibold shadow-sm border-[var(--line)]/50 ring-1 ring-[var(--line)]/30"
-                          : "text-[var(--ink-soft)] hover:bg-[#fffaf2]/40 hover:text-[#21170f]"
+                          ? "bg-[var(--paper-warm)]/80 text-[var(--ink)] font-semibold shadow-sm border-[var(--line)]/50 ring-1 ring-[var(--line)]/30"
+                          : "text-[var(--ink-soft)] hover:bg-[var(--paper-warm)]/40 hover:text-[var(--ink)]"
                       )}
                     >
                       <span className="flex items-center gap-3">
@@ -151,16 +152,20 @@ function DefaultMobileNav({
                 })}
               </nav>
 
+              <div className="flex justify-center pb-4">
+                <ThemeSwitch showLabels />
+              </div>
+
               {/* Drawer User Card Footer */}
               {currentUser ? (
                 <div className="mt-auto border-t border-[var(--line)]/60 pt-5 space-y-4">
                   {/* User Profile Card */}
-                  <div className="rounded-2xl border border-[var(--line)]/80 bg-[#fffaf2]/70 p-4 shadow-sm">
+                  <div className="rounded-2xl border border-[var(--line)]/80 bg-[var(--paper-warm)]/70 p-4 shadow-sm">
                     <div className="flex items-center gap-3">
                       <Link
                         href="/settings"
                         onClick={() => setOpen(false)}
-                        className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[var(--surface-strong)] shadow-sm hover:border-[var(--accent)] transition-colors"
+                        className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--paper)] bg-[var(--surface-strong)] shadow-sm hover:border-[var(--accent)] transition-colors"
                       >
                         {currentUser.avatarUrl ? (
                           <img
@@ -223,7 +228,7 @@ function DefaultMobileNav({
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="flex w-full items-center justify-center rounded-2xl bg-[#21170f] py-3.5 text-sm font-semibold text-white shadow-md hover:bg-[var(--accent)] transition-all duration-200"
+                    className="flex w-full items-center justify-center rounded-2xl bg-[var(--ink)] py-3.5 text-sm font-semibold text-[var(--on-ink)] shadow-md hover:bg-[var(--accent)] transition-all duration-200"
                   >
                     Discord 登录
                   </Link>

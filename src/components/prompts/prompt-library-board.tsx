@@ -118,10 +118,10 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
       <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         
         {/* Modern Search Hero Section */}
-        <div className="relative mb-8 overflow-hidden rounded-3xl border border-[var(--line)] bg-[#fffaf2]/74 p-8 shadow-[0_20px_50px_rgba(84,52,29,0.03)] backdrop-blur-xl md:p-12">
+        <div className="relative mb-8 overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--paper-warm)]/74 p-8 shadow-[0_20px_50px_rgba(84,52,29,0.03)] backdrop-blur-xl md:p-12">
           {/* Decorative ambient blurred lights */}
           <div className="absolute -right-24 -top-24 size-72 rounded-full bg-[var(--accent)]/10 blur-[120px]" />
-          <div className="absolute -left-24 -bottom-24 size-72 rounded-full bg-[#eadcca]/30 blur-[120px]" />
+          <div className="absolute -left-24 -bottom-24 size-72 rounded-full bg-[var(--surface-strong)]/30 blur-[120px]" />
 
           <div className="relative flex flex-col items-center text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold tracking-wider text-[var(--accent)]">
@@ -137,7 +137,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
 
             {/* Central Search Bar */}
             <div className="mt-8 w-full max-w-2xl">
-              <div className="group relative flex items-center rounded-2xl border border-[var(--line)] bg-white px-4 py-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.02)] transition-all duration-300 hover:border-[var(--accent)]/60 hover:shadow-md focus-within:!border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent)]/15">
+              <div className="group relative flex items-center rounded-2xl border border-[var(--line)] bg-[var(--paper)] px-4 py-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.02)] transition-all duration-300 hover:border-[var(--accent)]/60 hover:shadow-md focus-within:!border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent)]/15">
                 <Search className="size-5 shrink-0 text-[var(--ink-soft)]/70 transition-colors group-focus-within:text-[var(--accent)]" />
                 <input
                   value={keyword}
@@ -149,7 +149,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                   <button
                     type="button"
                     onClick={() => setKeyword("")}
-                    className="rounded-full p-1 text-[var(--ink-soft)] transition hover:bg-[#fffaf2] hover:text-[var(--ink)]"
+                    className="rounded-full p-1 text-[var(--ink-soft)] transition hover:bg-[var(--paper-warm)] hover:text-[var(--ink)]"
                   >
                     <X className="size-4" />
                   </button>
@@ -170,15 +170,15 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
               className={cn(
                 "flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300",
                 source === ALL_SOURCE
-                  ? "bg-[#21170f] text-white shadow-sm"
-                  : "border border-[var(--line)] bg-[#fffaf2]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[#fffaf2] hover:text-[var(--ink)]"
+                  ? "bg-[var(--ink)] text-[var(--on-ink)] shadow-sm"
+                  : "border border-[var(--line)] bg-[var(--paper-warm)]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[var(--paper-warm)] hover:text-[var(--ink)]"
               )}
             >
               <span>全部来源</span>
               <span className={cn(
                 "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
                 source === ALL_SOURCE
-                  ? "bg-white/20 text-white"
+                  ? "bg-[var(--on-ink)]/20 text-[var(--on-ink)]"
                   : "bg-[var(--line)] text-[var(--ink-soft)]"
               )}>
                 {totalSourceCount}
@@ -195,15 +195,15 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                   className={cn(
                     "flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300",
                     active
-                      ? "bg-[#21170f] text-white shadow-sm"
-                      : "border border-[var(--line)] bg-[#fffaf2]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[#fffaf2] hover:text-[var(--ink)]"
+                      ? "bg-[var(--ink)] text-[var(--on-ink)] shadow-sm"
+                      : "border border-[var(--line)] bg-[var(--paper-warm)]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[var(--paper-warm)] hover:text-[var(--ink)]"
                   )}
                 >
                   <span className="max-w-[140px] truncate">{item.name}</span>
                   <span className={cn(
                     "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
                     active
-                      ? "bg-white/20 text-white"
+                      ? "bg-[var(--on-ink)]/20 text-[var(--on-ink)]"
                       : "bg-[var(--line)] text-[var(--ink-soft)]"
                   )}>
                     {item.itemCount}
@@ -222,7 +222,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                 "inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer",
                 selectedTags.length > 0 || isFilterExpanded
                   ? "border-[var(--accent)] bg-[var(--accent)]/5 text-[var(--accent)]"
-                  : "border border-[var(--line)] bg-[#fffaf2]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[#fffaf2] hover:text-[var(--ink)]"
+                  : "border border-[var(--line)] bg-[var(--paper-warm)]/58 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[var(--paper-warm)] hover:text-[var(--ink)]"
               )}
             >
               <SlidersHorizontal className="size-4" />
@@ -238,7 +238,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
             {isAdmin && (
               <Link
                 href="/admin/prompts"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[#21170f] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-300 hover:bg-[var(--accent)]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--ink)] px-4 py-2.5 text-sm font-medium text-[var(--on-ink)] shadow-sm transition-all duration-300 hover:bg-[var(--accent)]"
               >
                 <span>同步管理</span>
                 <ExternalLink className="size-3.5" />
@@ -254,7 +254,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
             isFilterExpanded ? "mb-6 max-h-[30rem] opacity-100" : "max-h-0 opacity-0"
           )}
         >
-          <div className="rounded-2xl border border-[var(--line)] bg-[#fffaf2]/74 p-5 shadow-[0_12px_36px_rgba(84,52,29,0.03)] backdrop-blur-xl">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper-warm)]/74 p-5 shadow-[0_12px_36px_rgba(84,52,29,0.03)] backdrop-blur-xl">
             <div className="flex items-center justify-between border-b border-[var(--line)]/50 pb-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
                 <Tags className="size-4 text-[var(--accent)]" />
@@ -283,7 +283,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                       "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer",
                       active
                         ? "bg-[var(--accent)] text-white shadow-sm"
-                        : "border border-[var(--line)] bg-white/60 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-white hover:text-[var(--ink)]"
+                        : "border border-[var(--line)] bg-[var(--paper)]/60 text-[var(--ink-soft)] hover:border-[var(--accent)]/40 hover:bg-[var(--paper)] hover:text-[var(--ink)]"
                     )}
                   >
                     {tag}
@@ -299,19 +299,19 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
           <div className="mb-6 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--accent)]/5 px-4 py-2.5 text-xs text-[var(--ink-soft)] border border-[var(--accent)]/10">
             <span className="font-semibold text-[var(--accent)]">当前筛选条件：</span>
             {keyword && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--paper)]/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
                 搜索: &quot;{keyword}&quot;
                 <button type="button" onClick={() => setKeyword("")} className="hover:text-red-500 ml-1 cursor-pointer"><X className="size-3" /></button>
               </span>
             )}
             {source !== ALL_SOURCE && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--paper)]/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
                 分类: {data.categories.find(c => c.slug === source)?.name || source}
                 <button type="button" onClick={() => setSource(ALL_SOURCE)} className="hover:text-red-500 ml-1 cursor-pointer"><X className="size-3" /></button>
               </span>
             )}
             {selectedTags.map(tag => (
-              <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
+              <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-[var(--paper)]/80 px-2.5 py-0.5 border border-[var(--line)] shadow-sm">
                 标签: #{tag}
                 <button type="button" onClick={() => toggleTag(tag)} className="hover:text-red-500 ml-1 cursor-pointer"><X className="size-3" /></button>
               </span>
@@ -338,7 +338,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
               </span>
             </div>
             {isPending && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/70 px-2.5 py-1 text-xs font-semibold text-[var(--ink-soft)] shadow-sm animate-pulse">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)]/70 px-2.5 py-1 text-xs font-semibold text-[var(--ink-soft)] shadow-sm animate-pulse">
                 <Loader2 className="size-3.5 animate-spin" />
                 正在加载数据...
               </span>
@@ -365,7 +365,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
               ))}
             </div>
           ) : (
-            <div className="grid min-h-80 place-items-center rounded-3xl border border-dashed border-[var(--line)] bg-[#fffaf2]/58 px-6 py-12 text-center shadow-inner">
+            <div className="grid min-h-80 place-items-center rounded-3xl border border-dashed border-[var(--line)] bg-[var(--paper-warm)]/58 px-6 py-12 text-center shadow-inner">
               <div className="max-w-md">
                 <Library className="mx-auto size-12 text-[var(--ink-soft)]/30" />
                 <p className="mt-4 text-base font-bold text-[var(--ink)]">暂无匹配提示词结果</p>
@@ -376,7 +376,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#21170f] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent)] cursor-pointer"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--on-ink)] shadow-sm transition hover:bg-[var(--accent)] cursor-pointer"
                   >
                     重置筛选条件
                   </button>
@@ -392,7 +392,7 @@ export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLi
                 type="button"
                 onClick={() => startTransition(() => void fetchPromptPage({ nextPage: data.page + 1, replace: false }))}
                 disabled={isPending}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[#fffaf2]/80 px-6 py-3 text-sm font-semibold text-[var(--ink)] shadow-[0_4px_14px_rgba(84,52,29,0.04)] transition hover:border-[var(--accent)] hover:bg-white hover:text-[var(--accent)] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper-warm)]/80 px-6 py-3 text-sm font-semibold text-[var(--ink)] shadow-[0_4px_14px_rgba(84,52,29,0.04)] transition hover:border-[var(--accent)] hover:bg-[var(--paper)] hover:text-[var(--accent)] disabled:opacity-50 cursor-pointer"
               >
                 {isPending ? <Loader2 className="size-4 animate-spin" /> : null}
                 <span>加载更多提示词</span>
@@ -430,10 +430,10 @@ function PromptCard({
   onOpen: () => void;
 }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[#fffaf2]/78 shadow-[0_12px_30px_rgba(84,52,29,0.03)] transition-[transform,box-shadow,border-color,background-color] duration-300 hover:-translate-y-1 hover:border-[var(--accent)]/30 hover:bg-white hover:shadow-[0_20px_40px_rgba(84,52,29,0.08)]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--paper-warm)]/78 shadow-[0_12px_30px_rgba(84,52,29,0.03)] transition-[transform,box-shadow,border-color,background-color] duration-300 hover:-translate-y-1 hover:border-[var(--accent)]/30 hover:bg-[var(--paper)] hover:shadow-[0_20px_40px_rgba(84,52,29,0.08)]">
       
       {/* Cover Image Wrapper with hover overlay */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#eadcca]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--surface-strong)]">
         {item.coverUrl ? (
           <img
             src={item.coverUrl}
@@ -442,7 +442,7 @@ function PromptCard({
             className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-[linear-gradient(135deg,#f7efe4,#e8d5bf)] px-5 text-center text-sm font-semibold text-[var(--ink-soft)]">
+          <div className="flex size-full items-center justify-center bg-[linear-gradient(135deg,var(--surface),var(--surface-strong))] px-5 text-center text-sm font-semibold text-[var(--ink-soft)]">
             {item.title}
           </div>
         )}
@@ -463,7 +463,7 @@ function PromptCard({
               e.stopPropagation();
               onCopy();
             }}
-            className="flex size-11 items-center justify-center rounded-full bg-white/95 text-[var(--ink)] shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-white hover:text-[var(--accent)] cursor-pointer"
+            className="flex size-11 items-center justify-center rounded-full bg-[var(--paper)]/95 text-[var(--ink)] shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-[var(--paper)] hover:text-[var(--accent)] cursor-pointer"
             title="复制提示词"
           >
             {copied ? <Check className="size-5 text-[var(--accent)]" /> : <Copy className="size-5" />}
@@ -482,7 +482,7 @@ function PromptCard({
               e.stopPropagation();
               onOpen();
             }}
-            className="flex size-11 items-center justify-center rounded-full bg-white/95 text-[var(--ink)] shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-white hover:text-[var(--accent)] cursor-pointer"
+            className="flex size-11 items-center justify-center rounded-full bg-[var(--paper)]/95 text-[var(--ink)] shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-[var(--paper)] hover:text-[var(--accent)] cursor-pointer"
             title="查看详情"
           >
             <Search className="size-5" />
@@ -503,7 +503,7 @@ function PromptCard({
             {item.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[var(--line)] bg-white/50 px-2.5 py-0.5 text-[10px] font-medium text-[var(--ink-soft)]"
+                className="rounded-full border border-[var(--line)] bg-[var(--paper)]/50 px-2.5 py-0.5 text-[10px] font-medium text-[var(--ink-soft)]"
               >
                 #{tag}
               </span>
@@ -513,13 +513,13 @@ function PromptCard({
       </button>
 
       {/* Grid Card action buttons footer */}
-      <div className="flex items-center gap-2 border-t border-[var(--line)]/50 px-4 py-3.5 bg-[#fffaf2]/35">
+      <div className="flex items-center gap-2 border-t border-[var(--line)]/50 px-4 py-3.5 bg-[var(--paper-warm)]/35">
         <button
           type="button"
           onClick={onCopy}
           className={cn(
-            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-white/70 py-2.5 text-xs font-semibold text-[var(--ink)] transition-all duration-200 cursor-pointer",
-            copied ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent)]/5" : "hover:border-[var(--accent)]/60 hover:bg-white hover:text-[var(--ink)]"
+            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 py-2.5 text-xs font-semibold text-[var(--ink)] transition-all duration-200 cursor-pointer",
+            copied ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent)]/5" : "hover:border-[var(--accent)]/60 hover:bg-[var(--paper)] hover:text-[var(--ink)]"
           )}
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
@@ -527,7 +527,7 @@ function PromptCard({
         </button>
         <Link
           href={canCreate ? `/create?prompt=${encodeURIComponent(item.prompt)}` : "/login"}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#21170f] to-[#3a291b] py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-sm hover:shadow-[var(--accent)]/20"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#21170f] to-[#3a291b] dark:from-[var(--ink)] dark:to-[var(--ink-soft)] dark:text-[var(--on-ink)] py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-sm hover:shadow-[var(--accent)]/20"
         >
           <WandSparkles className="size-3.5" />
           去创作
@@ -556,7 +556,7 @@ function PromptDetailDialog({
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[#fffaf2] shadow-[0_25px_60px_rgba(20,12,7,0.25)]"
+        className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--paper-warm)] shadow-[0_25px_60px_rgba(20,12,7,0.25)]"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Modal Header */}
@@ -572,7 +572,7 @@ function PromptDetailDialog({
           <button
             type="button"
             onClick={onClose}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-soft)] transition-all duration-200 hover:bg-[#21170f]/5 hover:text-[var(--ink)] cursor-pointer"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-soft)] transition-all duration-200 hover:bg-[var(--ink)]/5 hover:text-[var(--ink)] cursor-pointer"
             aria-label="关闭"
           >
             <X className="size-5" />
@@ -583,7 +583,7 @@ function PromptDetailDialog({
         <div className="grid flex-1 overflow-y-auto md:grid-cols-[1fr_1.3fr]">
           
           {/* Left panel cover image */}
-          <div className="relative flex min-h-64 items-center justify-center bg-[#eadcca]/60 p-6 md:h-full md:min-h-0 md:p-8">
+          <div className="relative flex min-h-64 items-center justify-center bg-[var(--surface-strong)]/60 p-6 md:h-full md:min-h-0 md:p-8">
             {item.coverUrl ? (
               <img
                 src={item.coverUrl}
@@ -603,7 +603,7 @@ function PromptDetailDialog({
               {item.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-[var(--line)] bg-white/60 px-3 py-1 text-xs font-medium text-[var(--ink-soft)]"
+                  className="rounded-full border border-[var(--line)] bg-[var(--paper)]/60 px-3 py-1 text-xs font-medium text-[var(--ink-soft)]"
                 >
                   #{tag}
                 </span>
@@ -611,12 +611,12 @@ function PromptDetailDialog({
             </div>
 
             {/* Code syntax prompt input area */}
-            <div className="relative mt-5 flex-1 rounded-2xl border border-[var(--line)] bg-white p-5 shadow-inner">
+            <div className="relative mt-5 flex-1 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 shadow-inner">
               <div className="absolute right-3 top-3">
                 <button
                   type="button"
                   onClick={onCopy}
-                  className="flex size-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[#fffaf2]/80 text-[var(--ink-soft)] transition-colors hover:border-[var(--accent)] hover:bg-white hover:text-[var(--accent)] cursor-pointer"
+                  className="flex size-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--paper-warm)]/80 text-[var(--ink-soft)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--paper)] hover:text-[var(--accent)] cursor-pointer"
                   title="复制提示词"
                 >
                   {copied ? <Check className="size-4 text-[var(--accent)]" /> : <Copy className="size-4" />}
@@ -633,7 +633,7 @@ function PromptDetailDialog({
             <div className="mt-6 flex flex-col gap-2.5">
               <Link
                 href={canCreate ? `/create?prompt=${encodeURIComponent(item.prompt)}` : "/login"}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#21170f] to-[#3a291b] px-5 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-lg"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#21170f] to-[#3a291b] dark:from-[var(--ink)] dark:to-[var(--ink-soft)] dark:text-[var(--on-ink)] px-5 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-lg"
               >
                 <WandSparkles className="size-4" />
                 <span>立即使用此提示词去创作</span>
@@ -646,7 +646,7 @@ function PromptDetailDialog({
                   "inline-flex w-full items-center justify-center gap-2 rounded-2xl border px-5 py-3.5 text-sm font-semibold transition-all duration-200 cursor-pointer",
                   copied
                     ? "border-[var(--accent)] bg-[var(--accent)]/5 text-[var(--accent)]"
-                    : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[#fffaf2]/40"
+                    : "border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--paper-warm)]/40"
                 )}
               >
                 {copied ? <Check className="size-4" /> : <Copy className="size-4" />}

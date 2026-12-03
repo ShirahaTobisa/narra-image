@@ -39,7 +39,7 @@ export default async function WorksPage() {
         <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-full border border-[var(--line)] bg-[#fff7eb] text-[var(--accent)] shadow-[0_12px_30px_rgba(94,58,33,0.08)]">
+              <span className="grid size-12 place-items-center rounded-full border border-[var(--line)] bg-[var(--paper-warm)] text-[var(--accent)] shadow-[0_12px_30px_rgba(94,58,33,0.08)]">
                 画
               </span>
               <div>

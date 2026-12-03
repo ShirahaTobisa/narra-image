@@ -174,7 +174,7 @@ function InviteClaimCard({
         type="button"
         disabled={isPending || disabled || batch.remainingCount <= 0}
         onClick={() => void handleClaim()}
-        className="mt-5 w-full rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-medium text-white transition hover:bg-[var(--accent)] disabled:opacity-60 sm:w-auto"
+        className="mt-5 w-full rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-medium text-[var(--on-ink)] transition hover:bg-[var(--accent)] disabled:opacity-60 sm:w-auto"
       >
         {isPending ? "领取中..." : batch.remainingCount > 0 ? "领取邀请码" : "已领完"}
       </button>

@@ -176,14 +176,14 @@ export function ApiKeyConsole({ apiBaseUrl, apiKeys, apiConfig }: ApiKeyConsoleP
               id="api-key-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
+              className="rounded-xl border border-[var(--line)] bg-[var(--paper)]/70 px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
               maxLength={40}
             />
             <button
               type="button"
               disabled={creating}
               onClick={() => void createKey()}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent)] disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-[var(--on-ink)] transition hover:bg-[var(--accent)] disabled:opacity-60"
             >
               {creating ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
               创建 API Key
@@ -219,7 +219,7 @@ export function ApiKeyConsole({ apiBaseUrl, apiKeys, apiConfig }: ApiKeyConsoleP
         {secret ? (
           <Alert variant="warning" title="只显示一次">
             <div className="mt-2 flex flex-col gap-3">
-              <code className="break-all rounded-xl bg-white/70 px-3 py-2 text-xs text-[var(--ink)]">
+              <code className="break-all rounded-xl bg-[var(--paper)]/70 px-3 py-2 text-xs text-[var(--ink)]">
                 {secret}
               </code>
               <button
@@ -317,13 +317,13 @@ export function ApiKeyConsole({ apiBaseUrl, apiKeys, apiConfig }: ApiKeyConsoleP
                   <button
                     type="button"
                     onClick={() => void copyText(example.code)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/70 px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)]/70 px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <Copy className="size-3.5" />
                     复制
                   </button>
                 </div>
-                <pre className="overflow-x-auto bg-[var(--ink)] p-4 text-xs leading-relaxed text-white">
+                <pre className="overflow-x-auto bg-[var(--ink)] p-4 text-xs leading-relaxed text-[var(--on-ink)]">
                   {example.code}
                 </pre>
               </div>

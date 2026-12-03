@@ -71,7 +71,7 @@ export function RedeemCodeForm({
           type="button"
           disabled={isPending}
           onClick={() => void handleRedeem()}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--accent)] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-semibold text-[var(--on-ink)] shadow-lg transition hover:bg-[var(--accent)] disabled:opacity-60"
         >
           {isPending ? <Loader2 className="size-4 animate-spin" /> : <Gift className="size-4" />}
           立即兑换

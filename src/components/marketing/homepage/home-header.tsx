@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { CheckInButton } from "@/components/benefits/check-in-button";
 import { PetToggle } from "@/components/pet/pet-toggle";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { getThumbUrl } from "@/lib/image-url";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export function HomeHeader({ currentUser, links, activeHref, className, checkInS
         {links.map((link) => <Link key={link.href} href={link.href} prefetch={false} aria-current={activeHref === link.href ? "page" : undefined}>{link.label}</Link>)}
       </nav>
       <div className={styles.account}>
+        {/* 和导航同时出现；更窄时深浅色开关在汉堡菜单里 */}
+        <span className="hidden min-[1360px]:inline-flex"><ThemeSwitch /></span>
         {currentUser ? (
           <>
             <div className={styles.credits}><span>剩余积分</span><strong>{currentUser.credits}</strong></div>

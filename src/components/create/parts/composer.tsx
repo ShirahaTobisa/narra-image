@@ -191,14 +191,14 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   return (
     <div
       ref={props.shellRef}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#f5efe6] via-[#f5efe6]/92 to-transparent px-2.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pb-4 sm:pt-5 md:px-10 md:pt-6"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[var(--surface)] via-[var(--surface)]/92 to-transparent px-2.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pb-4 sm:pt-5 md:px-10 md:pt-6"
     >
       <div className="pointer-events-auto mx-auto max-w-5xl">
         <div
-          className={`composer-silk relative flex max-h-[min(78dvh,34rem)] flex-col overflow-hidden rounded-[1.35rem] border shadow-[0_22px_60px_rgba(84,52,29,0.14)] ring-1 ring-[#d8c7b2]/50 transition duration-200 sm:rounded-[1.55rem] ${
+          className={`composer-silk relative flex max-h-[min(78dvh,34rem)] flex-col overflow-hidden rounded-[1.35rem] border shadow-[0_22px_60px_rgba(84,52,29,0.14)] ring-1 ring-[var(--line)] transition duration-200 sm:rounded-[1.55rem] ${
             dragActive
-              ? "border-[var(--accent)] bg-[#fffaf2]/95 shadow-[0_24px_70px_rgba(217,100,58,0.18)]"
-              : "border-white/70"
+              ? "border-[var(--accent)] bg-[var(--paper-warm)]/95 shadow-[0_24px_70px_rgba(217,100,58,0.18)]"
+              : "border-[var(--paper)]/70"
           }`}
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}
@@ -206,7 +206,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
           onDrop={handleDrop}
         >
           {dragActive && (
-            <div className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-[1.1rem] border border-dashed border-[var(--accent)] bg-[#fffaf2]/80 text-sm font-semibold text-[var(--accent)] shadow-inner backdrop-blur-sm">
+            <div className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-[1.1rem] border border-dashed border-[var(--accent)] bg-[var(--paper-warm)]/80 text-sm font-semibold text-[var(--accent)] shadow-inner backdrop-blur-sm">
               松开图片即可加入参考图
             </div>
           )}
@@ -216,7 +216,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
               {referenceImages.map((referenceImage, index) => (
                 <div
                   key={referenceImage.id}
-                  className="group relative size-16 shrink-0 overflow-hidden rounded-xl border border-[var(--line)] bg-[#fffaf2] shadow-sm sm:size-20"
+                  className="group relative size-16 shrink-0 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--paper-warm)] shadow-sm sm:size-20"
                   draggable
                   onDragStart={(event) => {
                     draggedReferenceIdRef.current = referenceImage.id;
@@ -340,7 +340,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="rounded-full p-2 text-[#6f6257] transition hover:bg-white/60 hover:text-[var(--ink)]"
+                className="rounded-full p-2 text-[var(--ink-soft)] transition hover:bg-[var(--paper)]/60 hover:text-[var(--ink)]"
                 title="上传或拖入参考图"
               >
                 <Paperclip className="size-5" />
@@ -362,15 +362,15 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
             </div>
           </div>
 
-          <div className="relative z-10 flex flex-col gap-1.5 border-t border-[#dfd0bf]/60 px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="relative z-10 flex flex-col gap-1.5 border-t border-[var(--line)] px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <div role="group" aria-label="生成模式" className="flex items-center rounded-xl border border-[var(--line)] bg-[#f7efe4]/78 p-1 shadow-sm">
+              <div role="group" aria-label="生成模式" className="flex items-center rounded-xl border border-[var(--line)] bg-[var(--surface)]/78 p-1 shadow-sm">
                 <button
                   type="button"
                   aria-pressed={generationType === "text_to_image"}
                   onClick={() => onChangeGenerationType("text_to_image")}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${
-                    generationType === "text_to_image" ? "bg-white text-black shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    generationType === "text_to_image" ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                   }`}
                 >
                   文生图
@@ -386,14 +386,14 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                     }
                   }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${
-                    generationType === "image_to_image" ? "bg-white text-black shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    generationType === "image_to_image" ? "bg-[var(--paper)] text-[var(--ink)] shadow-sm" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                   }`}
                 >
                   图生图
                 </button>
               </div>
 
-              <label className="flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-[var(--line)] bg-[#f7efe4]/72 px-3 py-1.5 text-xs text-[var(--ink-soft)] shadow-sm sm:py-2">
+              <label className="flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/72 px-3 py-1.5 text-xs text-[var(--ink-soft)] shadow-sm sm:py-2">
                 <span className="shrink-0">尺寸</span>
                 <select
                   aria-label="尺寸"
@@ -413,7 +413,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                 type="button"
                 onClick={onToggleSettings}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:py-2 ${
-                  showSettings ? "bg-[var(--accent)]/10 text-[var(--accent)]" : "text-[var(--ink-soft)] hover:bg-[#fffaf2]/78"
+                  showSettings ? "bg-[var(--accent)]/10 text-[var(--accent)]" : "text-[var(--ink-soft)] hover:bg-[var(--paper-warm)]/78"
                 }`}
               >
                 <Settings2 className="size-3.5" />
@@ -428,7 +428,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                     <select
                       value={selectedChannelId ?? ""}
                       onChange={(e) => onChangeChannel(e.target.value)}
-                      className="cursor-pointer rounded-xl border border-[var(--line)] bg-[#f7efe4]/72 px-3 py-2 text-xs font-semibold text-[var(--ink)] shadow-sm outline-none"
+                      className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--surface)]/72 px-3 py-2 text-xs font-semibold text-[var(--ink)] shadow-sm outline-none"
                     >
                       {channels.map((ch) => (
                         <option key={ch.id} value={ch.id}>{ch.name}</option>
@@ -439,7 +439,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                     aria-label="模型"
                     value={model}
                     onChange={(e) => onChangeModel(e.target.value)}
-                    className="cursor-pointer rounded-xl border border-[var(--line)] bg-[#fffaf2]/72 px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none"
+                    className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--paper-warm)]/72 px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none"
                   >
                     {modelOptions.map((m) => (
                       <option key={m} value={m}>{m}</option>
@@ -450,7 +450,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
                 <button
                   type="button"
                   onClick={onOpenCustomProviderSettings}
-                  className="max-w-[18rem] truncate rounded-xl border border-[var(--line)] bg-[#fffaf2]/72 px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="max-w-[18rem] truncate rounded-xl border border-[var(--line)] bg-[var(--paper-warm)]/72 px-4 py-2 text-sm font-medium text-[var(--ink)] shadow-sm outline-none transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   title={activeModel}
                 >
                   自填 API · {activeModel}
