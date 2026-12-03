@@ -45,6 +45,7 @@ import { createRateLimiter } from "@/lib/server/rate-limit";
 import { assertGenerationRateLimit } from "@/lib/server/generation-rate-limit";
 import { ApiRateLimitError } from "@/lib/api-errors";
 import { checkGenerationInput } from "@/lib/moderation/check";
+import { repairUploadedImage } from "@/lib/moderation/images";
 import { getErrorMessage, jsonError, jsonOk } from "@/lib/server/http";
 import { assertPublicHttpUrl } from "@/lib/server/safe-remote-url";
 import { persistGeneratedImage } from "@/lib/storage/persist-generated-image";
@@ -128,7 +129,7 @@ export async function POST(request: Request) {
     await requireTurnstile("generate", body.turnstileToken);
 
     const fileSourceImages = await Promise.all(
-      body.images.map(async (image: File) => ({
+      body.images.map(async (image: File) => repairUploadedImage({
         data: Buffer.from(await image.arrayBuffer()),
         fileName: image.name || "source.png",
         mimeType: image.type || "image/png",

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CANVAS_LIMITS } from "@/lib/canvas/contracts";
 import { verifyCanvasImage } from "@/lib/canvas/image-container";
-import { assertModerationImages } from "@/lib/moderation/images";
+import { assertModerationImages, repairUploadedImage } from "@/lib/moderation/images";
 import { canvasPng, canvasPngChunk } from "./helpers/canvas-api-fixtures";
 
 function animatedPng() {
@@ -86,6 +86,23 @@ describe("moderation reference image validation", () => {
     const data = animatedPng();
     expect((await sharp(data).metadata()).format).toBe("png");
     await expect(assertModerationImages([{ data, mimeType: "image/png" }])).rejects.toThrow(/静态/);
+  });
+
+  it.each(["jpeg", "png", "webp"] as const)("re-saves a readable %s that carries extra data after the image so it passes", async (format) => {
+    const clean = await sharp({ create: { width: 2, height: 2, channels: 3, background: "white" } }).toFormat(format).toBuffer();
+    const image = { data: Buffer.concat([clean, Buffer.from("motion photo data")]), fileName: `a.${format}`, mimeType: `image/${format}` };
+    await expect(assertModerationImages([image])).rejects.toMatchObject({ code: "image_container_invalid" });
+    const repaired = await repairUploadedImage(image);
+    expect(repaired.fileName).toBe(image.fileName);
+    await expect(assertModerationImages([repaired])).resolves.toBeUndefined();
+  });
+
+  it("leaves valid, unreadable and mislabelled uploads as they are for the check to judge", async () => {
+    for (const image of [
+      { data: canvasPng(), mimeType: "image/png" },
+      { data: Buffer.from("not an image"), mimeType: "image/jpeg" },
+      { data: canvasPng(), mimeType: "image/jpeg" },
+    ]) expect(await repairUploadedImage(image)).toBe(image);
   });
 
   it("checks every reference, including later images", async () => {
