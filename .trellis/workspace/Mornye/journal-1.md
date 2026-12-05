@@ -307,3 +307,25 @@ Seedream 网页实测 17 秒生成 1024×1024 图片，加载和时间戳下载�
 ### Status
 
 [OK] **Completed**
+
+
+## Session 15: H3 失败诊断修复上线
+
+**Date**: 2026-12-06
+**Task**: H3 失败诊断修复上线
+**Branch**: `fix/site-stability`
+
+### Summary
+
+确认旧 H3 任务的具体上游错误已丢失；补齐 Worker 各阶段安全诊断和管理员展示，纠正旧任务执行次数与交接状态。Go 定向测试、vet/build、TS 132 项、lint/tsc 和独立复查通过。已推送部署并用线上管理员页面验收，未重发生成或下载媒体。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `e5a6e15` | (see git log) |
+| `d1289ec` | (see git log) |
+
+### Status
+
+[OK] **Completed**
