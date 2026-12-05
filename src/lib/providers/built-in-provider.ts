@@ -240,7 +240,7 @@ const CHANNEL_FAILURE_STREAK = 3;
 async function isChannelFailing(channelId: string) {
   const recent = await db.generationJob.findMany({
     orderBy: { updatedAt: "desc" },
-    select: { errorMessage: true, status: true },
+    select: { errorMessage: true, model: true, status: true },
     take: CHANNEL_FAILURE_STREAK,
     where: {
       OR: [{ errorCode: null }, { errorCode: { notIn: ["GENERATION_CANCELLED", "SOURCE_IMAGE_INVALID"] } }],
@@ -250,7 +250,7 @@ async function isChannelFailing(channelId: string) {
     },
   });
   return recent.length === CHANNEL_FAILURE_STREAK && recent.every((job) =>
-    job.status === GenerationStatus.FAILED && !/moderation_blocked|safety system/i.test(job.errorMessage ?? ""));
+    job.status === GenerationStatus.FAILED && (job.model === "h3" || !/moderation_blocked|safety system/i.test(job.errorMessage ?? "")));
 }
 
 export function generationChannelModelSnapshot(channel: ResolvedChannel) {

@@ -283,13 +283,16 @@ func TestH3UploadFailureNeverSubmitsPaidJob(t *testing.T) {
 			t.Fatalf("unexpected paid request: %s", r.URL)
 		}
 		w.WriteHeader(http.StatusServiceUnavailable)
-		fmt.Fprint(w, `{"error":"upload_failed","message":"private vendor details"}`)
+		fmt.Fprint(w, `{"error":"upload_failed","message":"对象存储暂时不可用","token":"private vendor details"}`)
 	})
 	ctx := withProviderLifecycle(context.Background(), func(context.Context) error { t.Fatal("upload entered SUBMITTING"); return nil }, func(context.Context, string) error { t.Fatal("upload entered SUBMITTED"); return nil }, nil)
 	_, err := uploadH3Images(ctx, ProviderConfig{Model: h3Model, BaseURL: "https://h3.coolhs.com/api/v1", AllowPrivateNetwork: true}, []SourceImage{{Data: imageHistoryPNG(t), MimeType: "image/png"}})
 	failure := classifyProviderFailure(err)
 	if failure.Code != errorProviderUnavailable || !failure.Retryable || failure.HandoffUnknown || failure.ResolvedAfterSubmit || strings.Contains(failure.Message, "private") {
 		t.Fatalf("wrong upload failure: %+v", failure)
+	}
+	if !strings.Contains(failure.Message, "参考图上传：HTTP 503") || !strings.Contains(failure.Message, "对象存储暂时不可用") {
+		t.Fatalf("upload diagnosis lost: %+v", failure)
 	}
 }
 

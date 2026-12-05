@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"mime/multipart"
 	"net/http"
 	"regexp"
@@ -40,6 +41,7 @@ type h3Job struct {
 	Seconds   float64  `json:"seconds"`
 	HasVideo  bool     `json:"has_video"`
 	HasPoster bool     `json:"has_poster"`
+	Error     string   `json:"error"`
 }
 
 func parseH3Job(body []byte) (h3Job, error) {
@@ -79,11 +81,11 @@ func generateH3Video(ctx context.Context, storage *Storage, job GenerationJob, p
 	response, err := postJSON(createCtx, endpoint(provider.BaseURL, "/jobs"), provider, body, idempotencyHeaders(job.ID, "h3-jobs"))
 	cancel()
 	if err != nil {
-		return VideoResult{}, dedicatedSubmitFailure(err)
+		return VideoResult{}, withH3Diagnostic(classifyProviderFailure(dedicatedSubmitFailure(err)), "提交任务", h3HTTPDiagnostic(err), provider.APIKey)
 	}
 	current, err := parseH3Job(response)
 	if err != nil {
-		return VideoResult{}, err
+		return VideoResult{}, withH3Diagnostic(classifyProviderFailure(err), "解析提交响应", "", provider.APIKey)
 	}
 	taskID := string(current.ID)
 	if err := recordProviderRequestID(ctx, taskID); err != nil {
@@ -93,7 +95,7 @@ func generateH3Video(ctx context.Context, storage *Storage, job GenerationJob, p
 		switch current.Status {
 		case "done":
 			if !current.HasVideo {
-				return VideoResult{}, ResultPersistError{Cause: errors.New("视频已过期或暂不可取")}
+				return VideoResult{}, withH3Diagnostic(classifyProviderFailure(ResultPersistError{Cause: errors.New("视频已过期或暂不可取")}), "读取视频结果", "", provider.APIKey)
 			}
 			result := VideoResult{URL: endpoint(provider.BaseURL, "/jobs/"+taskID+"/video"), MediaStorage: MediaStorageUpstream}
 			if current.HasPoster {
@@ -109,24 +111,25 @@ func generateH3Video(ctx context.Context, storage *Storage, job GenerationJob, p
 			result.Width, result.Height, result.DurationSeconds = &width, &height, &seconds
 			return result, nil
 		case "failed", "cancelled":
-			return VideoResult{}, providerTaskFailed("视频")
+			return VideoResult{}, withH3Diagnostic(providerTaskFailed("视频"), "生成任务 "+current.Status, current.Error, provider.APIKey)
 		case "pending", "running":
 		default:
-			return VideoResult{}, ResultPersistError{Cause: errors.New("视频渠道任务状态无效")}
+			return VideoResult{}, withH3Diagnostic(classifyProviderFailure(ResultPersistError{Cause: errors.New("视频渠道任务状态无效")}), "读取任务状态", "", provider.APIKey)
 		}
 		if err := waitProviderPoll(ctx, pollInterval); err != nil {
-			return VideoResult{}, err
+			return VideoResult{}, fmt.Errorf("H3 等待视频结果：%w", err)
 		}
-		response, err := fetchDedicatedStatus(ctx, provider, "/jobs/"+taskID)
+		response, err := getWithAuth(withoutProviderLifecycle(ctx), endpoint(provider.BaseURL, "/jobs/"+taskID), provider)
 		if err != nil {
-			return VideoResult{}, err
+			failure := ContractFailure{Code: errorHandoffUnknown, HandoffUnknown: true, Message: "渠道任务状态暂时无法确认，请保留任务编号"}
+			return VideoResult{}, withH3Diagnostic(failure, "查询任务", h3HTTPDiagnostic(err), provider.APIKey)
 		}
 		current, err = parseH3Job(response)
 		if err != nil {
-			return VideoResult{}, err
+			return VideoResult{}, withH3Diagnostic(classifyProviderFailure(err), "解析查询响应", "", provider.APIKey)
 		}
 		if string(current.ID) != taskID {
-			return VideoResult{}, ResultPersistError{Cause: errors.New("视频渠道返回了不同任务")}
+			return VideoResult{}, withH3Diagnostic(classifyProviderFailure(ResultPersistError{Cause: errors.New("视频渠道返回了不同任务")}), "核对任务编号", "", provider.APIKey)
 		}
 	}
 }
@@ -167,7 +170,7 @@ func uploadH3Images(ctx context.Context, provider ProviderConfig, images []Sourc
 		if failure.HandoffUnknown {
 			failure = ContractFailure{Code: errorProviderUnavailable, Message: "参考图上传暂时失败，请稍后重试", Retryable: true}
 		}
-		return nil, failure
+		return nil, withH3Diagnostic(failure, "参考图上传", h3HTTPDiagnostic(err), provider.APIKey)
 	}
 	var uploaded struct {
 		Items []struct {
@@ -175,12 +178,12 @@ func uploadH3Images(ctx context.Context, provider ProviderConfig, images []Sourc
 		} `json:"items"`
 	}
 	if json.Unmarshal(response, &uploaded) != nil || len(uploaded.Items) != len(images) {
-		return nil, ContractFailure{Code: errorProviderUnavailable, Message: "参考图上传结果无效", Retryable: true}
+		return nil, withH3Diagnostic(ContractFailure{Code: errorProviderUnavailable, Message: "参考图上传结果无效", Retryable: true}, "解析上传响应", "", provider.APIKey)
 	}
 	refs := make([]string, len(uploaded.Items))
 	for index, item := range uploaded.Items {
 		if item.Ref == "" {
-			return nil, ContractFailure{Code: errorProviderUnavailable, Message: "参考图上传结果无效", Retryable: true}
+			return nil, withH3Diagnostic(ContractFailure{Code: errorProviderUnavailable, Message: "参考图上传结果无效", Retryable: true}, "解析上传响应", "", provider.APIKey)
 		}
 		refs[index] = item.Ref
 	}

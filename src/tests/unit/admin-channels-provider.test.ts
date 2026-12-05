@@ -92,6 +92,14 @@ describe("站内渠道兜底", () => {
     await expect(getGenerationChannelForModel("gpt-image-2.6-flare")).resolves.toMatchObject({ id: "primary" });
   });
 
+  it("H3 诊断中的 safety system 不改变渠道失败计数，其他模型仍按审核拒绝处理", async () => {
+    mockGenerationJobFindMany.mockResolvedValue(Array.from({ length: 3 }, () => ({ ...failed("safety system timeout"), model: "h3" })));
+    await expect(getGenerationChannelForModel("gpt-image-2.6-flare")).resolves.toMatchObject({ id: "fallback" });
+    expect(mockGenerationJobFindMany.mock.calls[0][0].select.model).toBe(true);
+    mockGenerationJobFindMany.mockResolvedValue(Array.from({ length: 3 }, () => ({ ...failed("safety system timeout"), model: "gpt-image-2.6-flare" })));
+    await expect(getGenerationChannelForModel("gpt-image-2.6-flare")).resolves.toMatchObject({ id: "primary" });
+  });
+
   it("取消排队任务不会让全站切换到兜底渠道", async () => {
     withHistory(Array.from({ length: 3 }, () => ({
       ...failed("用户取消生成。"), errorCode: "GENERATION_CANCELLED",

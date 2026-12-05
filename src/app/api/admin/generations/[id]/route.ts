@@ -4,7 +4,7 @@ import { getErrorMessage, jsonError, jsonOk } from "@/lib/server/http";
 import { imageAvailabilityInclude } from "@/lib/storage/image-availability";
 import { presentGenerationImage } from "@/lib/storage/image-presentation";
 import { serializeVideo } from "@/lib/prisma-mappers";
-import { h3VideoErrorMessage } from "@/lib/storage/h3-video";
+import { adminH3VideoErrorMessage } from "@/lib/storage/h3-video";
 
 export const dynamic = "force-dynamic";
 
@@ -139,7 +139,7 @@ export async function GET(
           completedAt: attempt.completedAt?.toISOString() ?? null,
           createdAt: attempt.createdAt.toISOString(),
           errorCode: attempt.errorCode,
-          errorMessage: h3VideoErrorMessage(record.model, attempt.errorMessage),
+          errorMessage: adminH3VideoErrorMessage(record.model, attempt.errorMessage),
           id: attempt.id,
           idempotencyKey: attempt.idempotencyKey,
           model: attempt.model,
@@ -164,7 +164,7 @@ export async function GET(
         creditsSpent: record.creditsSpent,
         durationSeconds: record.durationSeconds,
         errorCode: record.errorCode,
-        errorMessage: h3VideoErrorMessage(record.model, record.errorMessage),
+        errorMessage: adminH3VideoErrorMessage(record.model, record.errorMessage),
         generationType: record.generationType,
         handoffState: record.handoffState,
         id: record.id,

@@ -669,10 +669,10 @@ describe("内容审核 checkGenerationInput", () => {
 
   describe("站内与上游共用用户违规计数", () => {
     type Review = { userId: string; createdAt: Date; kind: string };
-    type Job = { userId: string; createdAt: Date; status: string; providerMode: string; errorMessage: string };
+    type Job = { userId: string; createdAt: Date; status: string; providerMode: string; errorMessage: string; model: string };
     const at = Date.parse("2026-11-21T00:00:00Z");
     const review = (overrides: Partial<Review> = {}): Review => ({ userId: "u1", createdAt: new Date(at), kind: "ai_moderation", ...overrides });
-    const job = (overrides: Partial<Job> = {}): Job => ({ userId: "u1", createdAt: new Date(at), status: "FAILED", providerMode: "BUILT_IN", errorMessage: "moderation_blocked", ...overrides });
+    const job = (overrides: Partial<Job> = {}): Job => ({ userId: "u1", createdAt: new Date(at), status: "FAILED", providerMode: "BUILT_IN", errorMessage: "moderation_blocked", model: "gpt-image-2", ...overrides });
 
     function history(reviews: Review[] = [], jobs: Job[] = []) {
       vi.spyOn(Date, "now").mockReturnValue(at);
@@ -686,9 +686,9 @@ describe("内容审核 checkGenerationInput", () => {
         return reviews.at(-1);
       });
       mockDb.generationJob.count.mockImplementation(async ({ where }: {
-        where: { userId: string; createdAt: { gte: Date }; providerMode: string; status: string; OR: Array<{ errorMessage: { contains: string; mode: string } }> };
+        where: { userId: string; createdAt: { gte: Date }; providerMode: string; status: string; model: { not: string }; OR: Array<{ errorMessage: { contains: string; mode: string } }> };
       }) => jobs.filter((item) => item.userId === where.userId && item.createdAt >= where.createdAt.gte
-        && item.status === where.status && item.providerMode === where.providerMode
+        && item.status === where.status && item.providerMode === where.providerMode && item.model !== where.model.not
         && where.OR.some(({ errorMessage }) => errorMessage.mode === "insensitive"
           ? item.errorMessage.toLowerCase().includes(errorMessage.contains.toLowerCase())
           : item.errorMessage.includes(errorMessage.contains))).length);
@@ -753,6 +753,15 @@ describe("内容审核 checkGenerationInput", () => {
       expect(mockDb.contentReview.count).toHaveBeenCalledWith({ where: {
         createdAt: { gte: new Date(at - 24 * 60 * 60 * 1000) }, kind: { in: ["sensitive_word", "ai_moderation"] }, userId: "u1",
       } });
+    });
+
+    it("H3 safety system timeout 不计违规，其他模型的审核拒绝仍计入", async () => {
+      const state = history([review(), review()], [job({ model: "h3", errorMessage: "safety system timeout" })]);
+      const input = { builtIn: true, prompt: "a blue landscape", userId: "u1" };
+      expect(await checkGenerationInput(input)).toEqual({ allowed: true });
+      state.jobs.push(job({ errorMessage: "safety system" }));
+      expect(await checkGenerationInput(input)).toEqual({ allowed: false, message: PROVIDER_COOLDOWN_MESSAGE });
+      expect(mockDb.generationJob.count).toHaveBeenCalledWith({ where: expect.objectContaining({ model: { not: "h3" } }) });
     });
 
     it.each(["local", "timeout", "service", "config"])("已有两次违规时%s故障不凑成第三次，恢复后可继续审核", async (failure) => {

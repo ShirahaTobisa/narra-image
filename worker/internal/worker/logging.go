@@ -128,6 +128,9 @@ func safeLogError(err error) string {
 
 	var contractFailure ContractFailure
 	if errors.As(err, &contractFailure) && contractFailure.Code != "" {
+		if contractFailure.Diagnostic != "" {
+			return contractFailure.Code + ": " + contractFailure.Diagnostic
+		}
 		return contractFailure.Code
 	}
 	var providerFailure ProviderHTTPError

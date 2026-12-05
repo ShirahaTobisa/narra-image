@@ -23,6 +23,7 @@ export const CONSECUTIVE_REFUSAL_BAN_LIMIT = 5;
 const SITE_BLOCK_KINDS = ["sensitive_word", "ai_moderation"];
 /** 上游拒绝：过了本站审核、被出图渠道以内容审核为由拒掉的任务。 */
 export const PROVIDER_REFUSAL_WHERE = {
+  model: { not: "h3" },
   OR: [
     { errorMessage: { contains: "moderation_blocked", mode: "insensitive" } },
     { errorMessage: { contains: "content_policy_violation", mode: "insensitive" } },

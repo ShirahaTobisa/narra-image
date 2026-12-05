@@ -281,15 +281,20 @@ func (w *Worker) handleJobFailure(parent context.Context, job GenerationJob, cau
 		if job.AttemptCount < w.cfg.MaxAttempts {
 			return w.scheduleRetry(finalizeCtx, job, failure)
 		}
-		failure = ContractFailure{
-			Code:    errorMaxAttemptsExhausted,
-			Message: "渠道多次尝试后仍不可用",
-		}
+		failure = exhaustedAttemptsFailure(failure)
 	}
 	if failure.HandoffUnknown {
 		return w.finalizeUnknown(finalizeCtx, job, failure)
 	}
 	return w.finalizeKnownFailure(finalizeCtx, job, failure)
+}
+
+func exhaustedAttemptsFailure(previous ContractFailure) ContractFailure {
+	failure := ContractFailure{Code: errorMaxAttemptsExhausted, Message: "渠道多次尝试后仍不可用", Diagnostic: previous.Diagnostic}
+	if previous.Diagnostic != "" {
+		failure.Message += "：" + previous.Diagnostic
+	}
+	return failure
 }
 
 func (w *Worker) classifyJobFailure(
@@ -347,10 +352,7 @@ func (w *Worker) scheduleRetry(
 		return err
 	}
 	if locked.contractVersion < 1 || locked.attemptCount >= w.cfg.MaxAttempts {
-		if err := w.finalizeKnownFailureLocked(ctx, tx, job, locked, ContractFailure{
-			Code:    errorMaxAttemptsExhausted,
-			Message: "渠道多次尝试后仍不可用",
-		}); err != nil {
+		if err := w.finalizeKnownFailureLocked(ctx, tx, job, locked, exhaustedAttemptsFailure(failure)); err != nil {
 			return err
 		}
 		return tx.Commit(ctx)

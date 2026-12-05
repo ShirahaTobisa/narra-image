@@ -25,7 +25,9 @@
   - H3 专用渠道例外：成功结果只记录原生 `/api/v1/jobs/{taskId}/video` 和可选同任务 `/poster`，`mediaStorage=UPSTREAM`、`storageKey=NULL`。真实任务号为字符串（例如 `js70cdn18yza`），同时兼容历史数字号；必须校验长度和安全路径字符，不能仅按文档数字示例解析。视频字节不写本站磁盘、数据库或 S3。上游保留 3 天，额度耗尽后仍用原生接口取回。
   - H3 单次实际可能超过 120 分钟：Worker 任务截止取 `max(JobTimeout, 3*time.Hour)`。Node `failStalePendingGenerationJobs` 对 H3 PENDING 使用至少 24 小时的 createdAt 截止，并在退款事务内再次核对；图片仍为 30 分钟，PROCESSING 失去心跳的清理规则不变。v1 只清理从未领取的 NOT_STARTED 任务。未获得上游真实进度时，页面只显示排队/生成等待状态，禁止用时间推算百分比或“即将完成”。
   - 视频任务保存在账号下，`/video#video-history` 包含排队/失败/完成记录，`/works#my-videos` 显示成片；历史卡显示提示词、时间、状态，并提示成片可用 3 天。前端轮询预算须覆盖本站队列和上游执行时限，不能沿用图片约 26 分钟的上限。
-  - H3 的生成记录、个人作品、精选、详情及后台输出统一调用 `presentGeneratedVideo` / `serializeVideo`，只下发 `/api/videos/{generatedVideoId}/content`，封面附 `?variant=poster`。H3 错误原文和媒体地址不发送到客户端。
+  - H3 的生成记录、个人作品、精选、详情及后台输出统一调用 `presentGeneratedVideo` / `serializeVideo`，只下发 `/api/videos/{generatedVideoId}/content`，封面附 `?variant=poster`。媒体上游地址不发送到客户端。普通用户错误仍由 `h3VideoErrorMessage` 返回通用文案；管理员列表、详情和 attempt 使用 `adminH3VideoErrorMessage` 显示再次脱敏后的诊断，不能复用用户文案把诊断覆盖。
+  - H3 同步失败从原生 JSON 只提取 `error/message` 或 422 的 `detail.loc/msg/type`，忽略 `input/ctx` 等字段；异步失败读取 `job.error`。`withH3Diagnostic` 保存失败阶段及 HTTP 状态，精确清理当前卡密、命名凭据、绝对/协议相对 URL、媒体路径、控制字符，限制为 1000 字符加截断标记。既有 `errorMessage` 保存此摘要，`ContractFailure.Diagnostic` 仅供已清理信息写日志，其他渠道保留原日志规则。未解析成功时保留阶段/HTTP 状态，不保存整个响应正文。
+  - HTTP 层判定明确策略拒绝时，私有 `httpFailure` 仅在内存保留原状态和有界响应供 H3 解析，不通过 Unwrap 改变既有分类；生成安全诊断后清除。`exhaustedAttemptsFailure` 保留最后一条安全诊断，不能在重试耗尽时覆盖。H3 诊断中的自由文本不参与违规关键词累计或渠道策略拒绝判断，避免 `safety system timeout` 等故障文字误停账号；其他模型原规则不变。
   - 视频代理从数据库记录核验作者/管理员；公开访问沿用 `FEATURED` 且作者未封禁规则，封禁账号无私有访问权。密钥来源沿用父任务：DB 渠道（含停用）、`__env__` 环境渠道或 CUSTOM 任务保存的密文；验证 H3 渠道与完整原生媒体路径后才解密，不使用客户端 URL 或凭据，不因渠道停用/额度耗尽拒绝历史结果。生成端统一原生地址，读取端兼容合法的主机大小写、标准 443 端口及渠道尾斜杠。
   - 每一跳经 `fetchPublicHttpUrl` 公网地址校验和 DNS 固定，最多 5 次跳转，Bearer 仅发送给首跳，浏览器不接收重定向。支持单段 Range、取消、15 分钟总截止和有限流式传输，只输出检查过的媒体/范围/长度头，禁止透传 Location、Content-Location、Cookie、上游文件名或错误正文。上游 404/410 返回本站 410 文案，其余故障用通用 502/503。
   - `?download=1` 返回本站下载名；`filename` 仅接受 `mm-dd-hh-mm`，缺失/非法时复用 `imageDownloadTimestamp`，视频扩展名固定 `.mp4`、封面 `.webp`。

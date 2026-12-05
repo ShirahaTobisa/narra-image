@@ -44,6 +44,8 @@
 - `GET /api/admin/users/[id]` 必须使用显式 Prisma `select` 白名单，**严禁**查询或返回 `User.passwordHash`、`ApiKey.keyHash`、`SavedProviderConfig.apiKeyEncrypted`。
 - `GET /api/admin/generations/[id]` 必须使用显式 Prisma `select` 白名单，**严禁**查询或返回 `GenerationJob.providerApiKeyEncrypted` 与 `ProviderChannel.apiKeyEncrypted`。
 - **Worker v1 协调保护契约**：对于 `contractVersion >= 1` 且 `handoffState === "UNKNOWN"`（或 `errorCode === "HANDOFF_UNKNOWN"`）的任务，后台只允许通过 `GenerationDiagnosticDrawer` 提供只读证据展示、复制排障摘要与跳转 `/admin/users?q=<email>` 人工补偿入口，严禁在后台新增强制退款、状态改写或物理删除绕过接口。
+- H3 管理员错误使用 `adminH3VideoErrorMessage` 保留有界安全摘要；用户 API 继续通用文案。不能把整个上游 body 或卡密/媒体地址作为诊断下发；回归同时覆盖列表、详情、attempt 和用户投影。
+- 执行次数读取 `attemptCount`，轨迹条数读取 `attempts.length`。legacy (`contractVersion=0`) 执行后可以没有 `GenerationAttempt`；需明确旧任务已执行但未保存逐次轨迹。空 `handoffState` 显示“未记录”，不能写“正常”；复制排障报告与界面保持一致。
 
 ### 3.2 CSS 层叠与动效性能契约（Tailwind CSS v4）
 

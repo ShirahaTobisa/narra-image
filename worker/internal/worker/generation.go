@@ -554,12 +554,14 @@ func doRequestWithClient(request *http.Request, client *http.Client) ([]byte, er
 		if err != nil {
 			return nil, err
 		}
-		if providerPolicyErrorBody(body) {
-			return nil, providerPolicyRejection(true)
-		}
 		summary := strings.TrimSpace(string(body))
 		if truncated {
 			summary += "…（错误响应已截断）"
+		}
+		if providerPolicyErrorBody(body) {
+			failure := providerPolicyRejection(true)
+			failure.httpFailure = &ProviderHTTPError{StatusCode: response.StatusCode, Summary: summary}
+			return nil, failure
 		}
 		return nil, ProviderHTTPError{
 			NotSubmitted: response.StatusCode == http.StatusTooManyRequests ||

@@ -111,7 +111,7 @@ function buildPlainTextReport(job: GenerationDiagnosticData) {
   const lines = [
     `=== Narra Generation Diagnostic Report ===`,
     `Job ID: ${job.id}`,
-    `Status: ${job.status} | Handoff: ${job.handoffState ?? "NONE"} | Contract: v${job.contractVersion}`,
+    `Status: ${job.status} | Handoff: ${job.handoffState || "未记录"} | Contract: v${job.contractVersion}`,
     `User: ${job.user.email} (${job.user.id})`,
     `Source: ${job.clientSource}${job.apiKey ? ` (Key: ${job.apiKey.keyPrefix}...)` : ""}`,
     `Type / Model: ${job.generationType} / ${job.model}`,
@@ -119,7 +119,9 @@ function buildPlainTextReport(job: GenerationDiagnosticData) {
     `Credits: spent=${job.creditsSpent}, refundedAt=${job.refundAppliedAt ?? "null"}`,
     `Created: ${job.createdAt} | Started: ${job.startedAt ?? "null"} | Completed: ${job.completedAt ?? "null"}`,
     `Error: [${job.errorCode ?? "NONE"}] ${job.errorMessage ?? "null"}`,
-    `Attempts (${job.attempts.length}):`,
+    `执行 ${job.attemptCount} 次 | 轨迹 ${job.attempts.length} 条`,
+    ...(job.contractVersion === 0 && job.attemptCount > 0 && job.attempts.length === 0
+      ? ["旧版任务已执行，但未保存逐次轨迹。"] : []),
     ...job.attempts.map(
       (a) =>
         `  #${a.ordinal} [${a.status}] worker=${a.workerId} reqId=${a.providerRequestId ?? "-"} submitted=${a.upstreamSubmittedAt ?? "-"} completed=${a.completedAt ?? "-"} err=${a.errorCode ?? "-"}:${a.errorMessage ?? "-"}`,
@@ -318,7 +320,7 @@ export function GenerationDiagnosticDrawer({
                 {detail.status}
               </div>
               <div className="mt-0.5 text-[11px] text-[var(--ink-soft)]">
-                交接：{detail.handoffState ?? "正常"}
+                交接：{detail.handoffState || "未记录"}
               </div>
             </div>
 
@@ -341,7 +343,7 @@ export function GenerationDiagnosticDrawer({
                 )}
               </div>
               <div className="mt-0.5 text-[11px] text-[var(--ink-soft)]">
-                重试 {detail.attempts.length} 次
+                执行 {detail.attemptCount} 次
               </div>
             </div>
 
@@ -372,7 +374,9 @@ export function GenerationDiagnosticDrawer({
 
             {detail.attempts.length === 0 ? (
               <div className="rounded-lg border border-dashed border-[var(--line)] bg-[#faf7f1] px-4 py-6 text-center text-xs text-[var(--ink-soft)]">
-                暂无 GenerationAttempt 记录（旧版内联任务或尚未被 Worker 认领）。
+                {detail.contractVersion === 0 && detail.attemptCount > 0
+                  ? `旧版任务已执行 ${detail.attemptCount} 次，但未保存逐次轨迹。`
+                  : "暂无逐次轨迹记录。"}
               </div>
             ) : (
               <div className="space-y-2.5">

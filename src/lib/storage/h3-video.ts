@@ -1,6 +1,7 @@
 import "server-only";
 
 import { usesDedicatedProvider } from "@/lib/providers/dedicated-provider";
+import { redactLogString } from "@/lib/logging/redact";
 
 const H3_ORIGIN = "https://h3.coolhs.com";
 
@@ -26,6 +27,22 @@ export function presentGeneratedVideo(video: VideoMedia, model?: string) {
 
 export function h3VideoErrorMessage(model: string, message: string | null) {
   return model === "h3" && message ? "视频生成失败，请稍后再试" : message;
+}
+
+/** H3 diagnostics are visible only to administrators and must not expose upstream addresses or credentials. */
+export function adminH3VideoErrorMessage(model: string, message: string | null) {
+  if (model !== "h3" || !message) return message;
+  return redactLogString(message.replace(/\p{Cf}/gu, "").replace(/[\u0000-\u001f\u007f-\u009f]/g, " "))
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+/gi, "[REDACTED]")
+    .replace(/\/\/[^\s"'<>]+/g, "[REDACTED]")
+    .replace(/\bdata:[^\s"'<>]+/gi, "[REDACTED]")
+    .replace(/\b(?:[a-z0-9-]+\.)*h3\.coolhs\.com(?:\/[^\s"'<>]*)?/gi, "[REDACTED]")
+    .replace(/(?:\/api\/v1\/jobs\/|\/media\/|\/uploads?\/)[^\s"'<>]*/gi, "[REDACTED]")
+    .replace(/\/(?:[^\s"'<>/]+\/)*[^\s"'<>/]+\.(?:mp4|webm|mov|png|jpe?g|webp)(?:\?[^\s"'<>]*)?/gi, "[REDACTED]")
+    .replace(/\bRB-[A-Za-z0-9._-]+/gi, "[REDACTED]")
+    .replace(/\bsecret-[A-Za-z0-9._-]+/gi, "[REDACTED]")
+    .replace(/(["']?(?:[\w-]*(?:token|secret|password|api[_-]?key|authorization|credential))["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;}]+)/gi, "$1[REDACTED]")
+    .slice(0, 1000);
 }
 
 function canonicalH3MediaUrl(raw: string) {

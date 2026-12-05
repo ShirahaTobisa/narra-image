@@ -106,6 +106,11 @@ describe("Stage 2 后台核心运营接口", () => {
         email: "creator@example.com",
         generations: [
           {
+            createdAt: new Date("2026-11-18T01:00:00.000Z"), creditsSpent: 5,
+            errorMessage: "提交 HTTP 422 //cdn.example.test/object?sig=private data:image/png;base64,secret",
+            generationType: "TEXT_TO_VIDEO", id: "h3_job", images: [], model: "h3", prompt: "scene", status: "FAILED",
+          },
+          {
             createdAt: new Date("2026-11-18T01:00:00.000Z"),
             creditsSpent: 5,
             errorMessage: null,
@@ -143,6 +148,8 @@ describe("Stage 2 后台核心运营接口", () => {
       expect(response.status).toBe(200);
       const body = await response.json();
       expect(body.data.user.email).toBe("creator@example.com");
+      expect(body.data.user.recentGenerations[0].errorMessage).toContain("提交 HTTP 422");
+      expect(body.data.user.recentGenerations[0].errorMessage).not.toMatch(/cdn\.example|private|base64|secret/);
       expect(body.data.user.role).toBe("user");
       expect(body.data.user.apiKeys[0]).toEqual({
         createdAt: "2026-11-18T00:00:00.000Z",

@@ -5,6 +5,7 @@ import { getErrorMessage, jsonError, jsonOk } from "@/lib/server/http";
 import { openAiSafetyIdentifier } from "@/lib/server/user-lookup";
 import { imageAvailabilityInclude } from "@/lib/storage/image-availability";
 import { presentGenerationImage } from "@/lib/storage/image-presentation";
+import { adminH3VideoErrorMessage } from "@/lib/storage/h3-video";
 
 export async function GET(
   _request: Request,
@@ -144,7 +145,7 @@ export async function GET(
           return {
             createdAt: job.createdAt.toISOString(),
             creditsSpent: job.creditsSpent,
-            errorMessage: job.errorMessage,
+            errorMessage: adminH3VideoErrorMessage(job.model, job.errorMessage),
             generationType: job.generationType,
             id: job.id,
             model: job.model,

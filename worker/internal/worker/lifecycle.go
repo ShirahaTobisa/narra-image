@@ -38,9 +38,11 @@ const (
 type ContractFailure struct {
 	Code                string
 	Message             string
+	Diagnostic          string // Only bounded, sanitized provider diagnostics may be logged.
 	Retryable           bool
 	HandoffUnknown      bool
 	ResolvedAfterSubmit bool
+	httpFailure         *ProviderHTTPError // Kept in memory for adapter diagnostics; never serialized.
 }
 
 func (failure ContractFailure) Error() string {
