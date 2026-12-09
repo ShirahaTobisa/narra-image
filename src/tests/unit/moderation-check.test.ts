@@ -807,7 +807,6 @@ describe("内容审核 checkGenerationInput", () => {
 
   it.each([
     { isEnabled: false },
-    { aiEnabled: false },
     { aiApiKey: null },
     { aiApiKey: "   " },
     { aiBaseUrl: null },
@@ -827,6 +826,20 @@ describe("内容审核 checkGenerationInput", () => {
     });
     expect(global.fetch).not.toHaveBeenCalled();
     expect(mockDb.contentReview.create).not.toHaveBeenCalled();
+  });
+
+  it("关掉 AI 审核时站内出图不调远程审核接口，参考图照样本地看图，预审照常", async () => {
+    mockResolveConfig.mockResolvedValue({ ...aiConfig(), aiEnabled: false });
+    mockPrecheck.mockResolvedValue({ refuse: false });
+    const input = { builtIn: true, images: [pngImage()], precheck: true, prompt: "a cat", userId: "u1" };
+
+    expect(await checkGenerationInput(input)).toEqual({ allowed: true });
+    expect(mockCheckLocalImages).toHaveBeenCalledOnce();
+    expect(mockPrecheck).toHaveBeenCalledOnce();
+
+    mockCheckLocalImages.mockResolvedValue({ blocked: true, category: "sexual", score: 0.8, model: LOCAL_IMAGE_MODEL });
+    expect(await checkGenerationInput(input)).toEqual({ allowed: false, message: AI_BLOCK_MESSAGE });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it("配置读取或解密失败时返回审核不可用，不泄漏错误详情", async () => {

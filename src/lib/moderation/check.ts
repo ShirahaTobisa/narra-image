@@ -83,6 +83,7 @@ type AiModerationOutcome =
 /**
  * 内容审核：敏感词命中或 AI 判定违规 → 记录 ContentReview 并阻断。
  * AI 审核开启时，接口异常、超时或没配好一律拒绝（宁可不出图，也不让没审过的请求打到上游）。
+ * AI 审核关闭时只是不调远程审核接口：参考图照样做格式检查和本地看图，预审照常。
  */
 export async function checkGenerationInput(
   input: ModerationCheckInput,
@@ -109,7 +110,7 @@ export async function checkGenerationInput(
     console.error("[moderation] 无法读取审核配置或违规记录，拒绝本次提交");
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
   }
-  if (input.builtIn && (!cfg.isEnabled || !cfg.aiEnabled)) {
+  if (input.builtIn && !cfg.isEnabled) {
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
   }
   if (!cfg.isEnabled) {
@@ -136,9 +137,8 @@ export async function checkGenerationInput(
   if (input.builtIn && !text && images.length === 0) {
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
   }
-  if (cfg.aiEnabled && (text || images.length > 0)) {
-    if (!cfg.aiBaseUrl?.trim() || !cfg.aiApiKey?.trim()
-      || (input.builtIn && !cfg.aiModel?.trim())
+  if (images.length > 0 || (cfg.aiEnabled && text)) {
+    if ((cfg.aiEnabled && (!cfg.aiBaseUrl?.trim() || !cfg.aiApiKey?.trim() || (input.builtIn && !cfg.aiModel?.trim())))
       || !Number.isFinite(cfg.aiThreshold) || cfg.aiThreshold < 0 || cfg.aiThreshold > 1) {
       console.error("[moderation] AI 审核配置无效，拒绝本次生成");
       return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
@@ -309,7 +309,7 @@ async function callModerationAi(
   const checkText = () => moderationStage("remote_text", images, () => requestModeration(cfg, text));
   if (images.length === 0) return checkText();
   const local = await moderationStage("local_image", images, () => checkLocalImages(images, cfg.aiThreshold));
-  if (local.blocked) return local;
+  if (local.blocked || !cfg.aiEnabled) return local;
   // 文字跟图一起审时分数会被拉低（实测同一段话单独 0.11、带图 0.02），所以先单独审一遍文字。
   if (text) {
     const textAlone = await checkText();
