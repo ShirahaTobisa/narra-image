@@ -86,7 +86,7 @@ SELECT EXISTS (
 		"GeneratedVideo": {
 			"id", "jobId", "url", "mediaStorage", "storageKey",
 		},
-		"ModelDailyUsage": {"model", "dateKey", "userId", "jobId", "createdAt"},
+		"ModelDailyUsage": {"model", "dateKey", "userId", "slot", "jobId", "createdAt"},
 	}
 	for table, expected := range requiredColumns {
 		rows, err := pool.Query(ctx, `

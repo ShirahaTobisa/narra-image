@@ -7,6 +7,7 @@ import { useId } from "react";
 
 import { SecretInput } from "@/components/ui/secret-input";
 import { imageSizeLimits } from "@/lib/generation/sizes";
+import { describeModelPricing } from "@/lib/credits";
 import { getDedicatedModelLimits } from "@/lib/generation/model-limits";
 import type {
   GenerationModeration,
@@ -103,6 +104,8 @@ export function AdvancedSettings({
 }: AdvancedSettingsProps) {
   const customModelDatalistId = useId();
   const modelLimits = getDedicatedModelLimits(providerMode === "custom" ? customProvider.model : model);
+  const isPixaiFlash = Boolean(modelLimits?.sizes);
+  const pricing = providerMode === "built_in" ? describeModelPricing(model) : "";
 
   return (
     <AnimatePresence>
@@ -319,42 +322,44 @@ export function AdvancedSettings({
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-                <label>
-                  <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">质量</span>
-                  <select
-                    aria-label="质量"
-                    value={quality}
-                    onChange={(event) => onChangeQuality(event.target.value as GenerationQuality)}
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]/50 px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
-                  >
-                    {QUALITY_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">格式</span>
-                  <select
-                    aria-label="格式"
-                    value={outputFormat}
-                    onChange={(event) => onChangeOutputFormat(event.target.value as GenerationOutputFormat)}
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]/50 px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
-                  >
-                    {CHAT_OUTPUT_FORMAT_OPTIONS.filter((option) => !modelLimits?.formats || modelLimits.formats.includes(option.value)).map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              {!isPixaiFlash && (
+                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                  <label>
+                    <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">质量</span>
+                    <select
+                      aria-label="质量"
+                      value={quality}
+                      onChange={(event) => onChangeQuality(event.target.value as GenerationQuality)}
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]/50 px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+                    >
+                      {QUALITY_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">格式</span>
+                    <select
+                      aria-label="格式"
+                      value={outputFormat}
+                      onChange={(event) => onChangeOutputFormat(event.target.value as GenerationOutputFormat)}
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]/50 px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+                    >
+                      {CHAT_OUTPUT_FORMAT_OPTIONS.filter((option) => !modelLimits?.formats || modelLimits.formats.includes(option.value)).map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
 
-              {outputFormat === "gif" && (
+              {!isPixaiFlash && outputFormat === "gif" && (
                 <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
                   动图目前只支持文生图，只能用 gpt-image-2.6 模型，一次 1 张；尺寸选 1024x1024、1536x1024、1024x1536 或自动，实际尺寸以出图结果为准。
                 </p>
               )}
 
-              {outputFormat !== "png" && outputFormat !== "gif" && (
+              {!isPixaiFlash && outputFormat !== "png" && outputFormat !== "gif" && (
                 <label>
                   <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">压缩质量 {outputCompression}%</span>
                   <input
@@ -369,7 +374,7 @@ export function AdvancedSettings({
                 </label>
               )}
 
-              {providerMode === "custom" && allowCustomProvider && <label>
+              {providerMode === "custom" && allowCustomProvider && !isPixaiFlash && <label>
                 <span className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">审核策略</span>
                 <select
                   aria-label="审核策略"
@@ -383,7 +388,7 @@ export function AdvancedSettings({
                 </select>
               </label>}
 
-              {generationType === "text_to_image" && (
+              {generationType === "text_to_image" && !isPixaiFlash && (
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-[var(--ink-soft)]">负向提示词</label>
                   <textarea
@@ -398,7 +403,7 @@ export function AdvancedSettings({
             </div>
           </div>
           <p className="mt-5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
-            {modelLimits?.resolution === "1K" ? "固定 1K，最多使用 1 张参考图，每次生成 1 张。" : "2K/4K 属于高分辨率请求，真实生效情况由当前渠道和模型决定；超大尺寸会更慢，失败时可切回 1K 或自动。"}
+            {isPixaiFlash ? `原生 2K 直出；文生图提示词支持 <lora:ID:权重> 写法${pricing && `；${pricing}`}。` : modelLimits?.resolution === "1K" ? "固定 1K，最多使用 1 张参考图，每次生成 1 张。" : "2K/4K 属于高分辨率请求，真实生效情况由当前渠道和模型决定；超大尺寸会更慢，失败时可切回 1K 或自动。"}
           </p>
 
           {/* 移动端：渠道/模型选择（桌面端在 Composer 底部栏，故只在 md 以下显示） */}

@@ -57,7 +57,7 @@ import type { CanvasJobOrigin } from "./studio-bridge";
 import { createCanvasRunCommands } from "./run-commands";
 
 import {
-  CanvasCommandError, canvasControllerErrorMessage as errorMessage,
+  CanvasCommandError, canvasControllerErrorMessage as errorMessage, assertModelReferenceLimit,
   emptyCanvasControllerSnapshot, isCanvasCloudConflict as isConflict,
   type CanvasControllerEntry as Entry, type CanvasPreparation as Preparation,
   type CanvasControllerOptions, type CanvasDocumentView, type CanvasRunView,
@@ -663,7 +663,7 @@ export function createCanvasController(options: CanvasControllerOptions) {
   function assertModelReferenceCapacity(entry: Entry, target: string, additions = 1) {
     const node = entry.envelope.scene.nodes.find((item) => item.id === target);
     const maximum = node?.kind === "generation" ? getDedicatedModelLimits(node.parameters.model)?.maxReferenceImages : undefined;
-    if (maximum !== undefined && entry.envelope.scene.edges.filter((edge) => edge.kind === "image-input" && edge.target === target).length + additions > maximum) throw new CanvasCommandError("modelReferences");
+    assertModelReferenceLimit(entry.envelope.scene.edges.filter((edge) => edge.kind === "image-input" && edge.target === target).length + additions, maximum);
   }
   async function newCanvas(title = "\u672a\u547d\u540d\u753b\u5e03"): Promise<string> {
     assertMutable();
@@ -928,7 +928,7 @@ export function createCanvasController(options: CanvasControllerOptions) {
       sources.forEach((source) => assertImageSource(entry, source));
       const parameters = canvasGenerationParametersSchema.safeParse({ ...defaults, ...input.parameters });
       if (!parameters.success) throw new CanvasContractError("CANVAS_INVALID_INPUT");
-      if (sources.length > (getDedicatedModelLimits(parameters.data.model)?.maxReferenceImages ?? CANVAS_LIMITS.referencesPerRun)) throw new CanvasCommandError("modelReferences");
+      assertModelReferenceLimit(sources.length, getDedicatedModelLimits(parameters.data.model)?.maxReferenceImages ?? CANVAS_LIMITS.referencesPerRun);
       const generationNodeId = uuid(), promptNodeId = uuid(), promptEdgeId = uuid();
       const position = canvasInsertionPosition(entry.envelope.scene.nodes.map((node) => node.position), input.position, input.placementBounds);
       const promptPosition = canvasInsertionPosition([...entry.envelope.scene.nodes.map((node) => node.position), position], { x: position.x - CANVAS_CARD_SPACING.column, y: position.y });

@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { GenerationContractError } from "@/lib/generation/contracts";
-import { isDedicatedModel } from "@/lib/generation/model-limits";
+import { getModelDailyQuotaLimits, isDedicatedModel } from "@/lib/generation/model-limits";
 import catalog from "../../../contracts/generation/v1/dedicated-models.json";
 
 export function modelQuotaDay(now = new Date()) {
@@ -15,8 +15,9 @@ export async function getModelDailyQuotas(userId: string) {
   const records = await db.modelDailyUsage.findMany({ where: { dateKey: day.dateKey }, select: { model: true, userId: true } });
   return { ...day, models: catalog.models.map(({ model }) => {
     const used = records.filter((row) => row.model === model).length;
-    const userUsed = records.some((row) => row.model === model && row.userId === userId);
-    return { model, limit: catalog.dailyQuota.limit, used, remaining: Math.max(0, catalog.dailyQuota.limit - used), userUsed, userRemaining: userUsed ? 0 : catalog.dailyQuota.perUser };
+    const userUsedCount = records.filter((row) => row.model === model && row.userId === userId).length;
+    const { limit, perUser } = getModelDailyQuotaLimits(model);
+    return { model, limit, perUser, used, remaining: Math.max(0, limit - used), userUsed: userUsedCount > 0, userUsedCount, userRemaining: Math.max(0, perUser - userUsedCount) };
   }) };
 }
 
@@ -24,7 +25,7 @@ export async function getModelDailyQuotas(userId: string) {
 export async function assertModelDailyQuotaAvailable(userId: string, model: string) {
   if (!isDedicatedModel(model)) return;
   const quota = (await getModelDailyQuotas(userId)).models.find((row) => row.model === model)!;
-  if (quota.userUsed) throw new GenerationContractError("MODEL_DAILY_QUOTA_USED", { status: 429 });
+  if (!quota.userRemaining) throw new GenerationContractError("MODEL_DAILY_QUOTA_USED", { status: 429 });
   if (!quota.remaining) throw new GenerationContractError("MODEL_DAILY_QUOTA_EXHAUSTED", { status: 429 });
 }
 

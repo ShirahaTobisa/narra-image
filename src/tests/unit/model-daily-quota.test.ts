@@ -19,8 +19,9 @@ describe("daily dedicated model quota", () => {
     mocks.findMany.mockResolvedValue([{ model: "seedream-5-5", userId: "me" }, { model: "seedream-5-5", userId: "another-private-id" }, { model: "h3", userId: "another-private-id" }]);
     const report = await getModelDailyQuotas("me");
     expect(report.models).toEqual([
-      { model: "seedream-5-5", limit: 10, used: 2, remaining: 8, userUsed: true, userRemaining: 0 },
-      { model: "h3", limit: 10, used: 1, remaining: 9, userUsed: false, userRemaining: 1 },
+      { model: "seedream-5-5", limit: 10, perUser: 1, used: 2, remaining: 8, userUsed: true, userUsedCount: 1, userRemaining: 0 },
+      { model: "h3", limit: 10, perUser: 1, used: 1, remaining: 9, userUsed: false, userUsedCount: 0, userRemaining: 1 },
+      { model: "tsubaki-3-flash", limit: 200, perUser: 10, used: 0, remaining: 200, userUsed: false, userUsedCount: 0, userRemaining: 10 },
     ]);
     expect(JSON.stringify(report)).not.toContain("private-id");
     expect(mocks.findMany).toHaveBeenCalledWith({ where: { dateKey: "2026-11-28" }, select: { model: true, userId: true } });
@@ -37,6 +38,17 @@ describe("daily dedicated model quota", () => {
     mocks.findMany.mockResolvedValue([{ model: "h3", userId: "me" }]);
     await expect(assertModelDailyQuotaAvailable("me", "h3")).rejects.toMatchObject({ code: "MODEL_DAILY_QUOTA_USED", status: 429 });
     await expect(assertModelDailyQuotaAvailable("me", "seedream-5-5")).resolves.toBeUndefined();
+  });
+  it("allows ten PixAI tasks per account, with an independent 200-task site pool", async () => {
+    const rows = Array.from({ length: 9 }, () => ({ model: "tsubaki-3-flash", userId: "me" }));
+    mocks.findMany.mockResolvedValue(rows);
+    await expect(assertModelDailyQuotaAvailable("me", "tsubaki-3-flash")).resolves.toBeUndefined();
+    expect((await getModelDailyQuotas("me")).models[2]).toMatchObject({ used: 9, userUsedCount: 9, userRemaining: 1, remaining: 191 });
+    mocks.findMany.mockResolvedValue([...rows, rows[0]]);
+    await expect(assertModelDailyQuotaAvailable("me", "tsubaki-3-flash")).rejects.toMatchObject({ code: "MODEL_DAILY_QUOTA_USED" });
+    mocks.findMany.mockResolvedValue(Array.from({ length: 200 }, (_, index) => ({ model: "tsubaki-3-flash", userId: `other-${index}` })));
+    await expect(assertModelDailyQuotaAvailable("me", "tsubaki-3-flash")).rejects.toMatchObject({ code: "MODEL_DAILY_QUOTA_EXHAUSTED" });
+    await expect(assertModelDailyQuotaAvailable("me", "h3")).resolves.toBeUndefined();
   });
   it("maps race-time Prisma database errors to safe 429 messages", () => {
     const error = Object.assign(new Error("SQL query failed"), { meta: { driverAdapterError: { cause: { originalMessage: "MODEL_DAILY_QUOTA_USED", code: "P0001" } } } });

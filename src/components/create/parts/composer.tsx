@@ -19,9 +19,12 @@ import { Alert } from "@/components/ui/alert";
 import { GENERATION_PROMPT_MAX_LENGTH } from "@/lib/generation/limits";
 import type { GenerationSizeToken, GenerationType } from "@/lib/types";
 
+import { calculateGenerationCost, describeModelPricing } from "@/lib/credits";
+import { getDedicatedModelLimits } from "@/lib/generation/model-limits";
 import { getImageSizeOptions, HISTORY_IMAGE_DRAG_MIME } from "../constants";
 import type { ChannelInfo, ProviderSelectionMode, ReferenceImage } from "../types";
 import { ModelQuotaNotice } from "./model-quota-notice";
+import { PixaiLoraBar } from "./pixai-lora-bar";
 
 type ComposerProps = {
   prompt: string;
@@ -61,6 +64,7 @@ type ComposerProps = {
   onChangeModel: (model: string) => void;
   providerMode: ProviderSelectionMode;
   activeModel: string;
+  count?: number;
   onOpenCustomProviderSettings: () => void;
 
   onSubmit: () => void;
@@ -293,6 +297,15 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
             </div>
           )}
 
+          {Boolean(getDedicatedModelLimits(activeModel)?.sizes) && (
+            <PixaiLoraBar
+              prompt={prompt}
+              onChangePrompt={onChangePrompt}
+              hasReferenceImages={generationType === "image_to_image" || referenceImages.length > 0}
+              isPending={isPending}
+            />
+          )}
+
           <div className="relative z-10 flex items-end gap-2 px-3.5 pb-2 pt-2.5 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-3">
             <div className="flex-1 min-w-0">
               <textarea
@@ -459,6 +472,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
             </div>
           </div>
 
+          {providerMode === "built_in" && getDedicatedModelLimits(activeModel)?.credits && <p className="px-4 pb-2 text-xs text-[var(--ink-soft)] sm:px-6">预计 {calculateGenerationCost({ providerMode, builtInCreditCost: 0, model: activeModel, count: generationType === "image_to_image" ? 1 : (props.count ?? 1), referenceCount: generationType === "image_to_image" ? referenceImages.length : 0 })} 积分 · {describeModelPricing(activeModel)}</p>}
           {providerMode === "built_in" && <ModelQuotaNotice model={activeModel} className="px-4 pb-3 sm:px-6" />}
           {/* 高级设置面板由父组件渲染并传入，避免在此处反向耦合所有设置字段。 */}
           <div className="hidden md:block w-full">

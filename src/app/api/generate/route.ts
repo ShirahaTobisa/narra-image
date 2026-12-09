@@ -183,6 +183,8 @@ export async function POST(request: Request) {
     const cost = calculateGenerationCost({
       builtInCreditCost,
       count,
+      model: body.model,
+      referenceCount: fileSourceImages.length + referenceUrls.length,
       providerMode: body.providerMode,
     });
 
@@ -191,6 +193,8 @@ export async function POST(request: Request) {
       !hasEnoughCredits({
         builtInCreditCost,
         count,
+        model: body.model,
+        referenceCount: fileSourceImages.length + referenceUrls.length,
         credits: user.credits,
         providerMode: body.providerMode,
       })

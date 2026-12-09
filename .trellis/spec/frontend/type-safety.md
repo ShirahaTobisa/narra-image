@@ -38,7 +38,7 @@ export const registerSchema = z.object({
 });
 ```
 
-- 需要归一化的字段用 `transform` + `z.RefinementCtx`（如 `generationSizeSchema` 把任意尺寸字符串归一到 `GenerationSizeToken`）。
+- 需要归一化的字段用 `transform` + `z.RefinementCtx`（如 `validators.ts` 的 `normalizeGenerationSize` 在对象级 `transform` 里按模型把尺寸字符串归一到 `GenerationSizeToken`）。
 - 解析失败统一走 API 层错误映射（`openAiError` / 中文错误响应），不在路由内裸 `console.log`。
 
 ## 4. Server / Client 边界类型

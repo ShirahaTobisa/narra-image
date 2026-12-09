@@ -14,6 +14,8 @@ export type PromptLibraryPrompt = {
   preview: string | null;
   previewUrls: string[];
   prompt: string;
+  recommendedModel?: string;
+  recommendedSize?: string;
   source: {
     id: string;
     name: string;

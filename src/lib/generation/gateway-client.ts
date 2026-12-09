@@ -11,6 +11,7 @@ import { assertApiRateLimit } from "@/lib/api-config";
 import { assertGenerationRateLimit } from "@/lib/server/generation-rate-limit";
 import { assertExternalGenerationAllowed } from "@/lib/moderation/check";
 import { dedicatedGenerationSize } from "@/lib/providers/dedicated-provider";
+import { stripPixaiUnsupportedOptions } from "@/lib/generation/model-limits";
 import { assertModelDailyQuotaAvailable } from "@/lib/server/model-daily-quota";
 import { persistGeneratedImage } from "@/lib/storage/persist-generated-image";
 import {
@@ -249,13 +250,19 @@ export async function runExternalGenerationViaGateway(input: {
   const env = getEnv();
   const requestedModel = input.input.model?.trim() || env.BUILTIN_PROVIDER_MODEL;
   const provider: ResolvedChannel = await getGenerationChannelForModel(requestedModel);
-  input.input = { ...input.input, model: requestedModel, size: dedicatedGenerationSize({ ...input.input, model: requestedModel, count }, input.input.sourceImages?.length ?? 0) };
+  const cleaned = stripPixaiUnsupportedOptions(requestedModel, { ...input.input, model: requestedModel });
+  input.input = {
+    ...cleaned,
+    size: dedicatedGenerationSize({ ...cleaned, count }, cleaned.sourceImages?.length ?? 0),
+  };
   await assertExternalGenerationAllowed(input.user.id, input.input, { baseUrl: provider.baseUrl, model: requestedModel });
   await assertModelDailyQuotaAvailable(input.user.id, requestedModel);
   const cost = calculateGenerationCost({
     builtInCreditCost: provider.creditCost,
     providerMode: "built_in",
     count,
+    model: requestedModel,
+    referenceCount: input.input.sourceImages?.length ?? 0,
   });
   const model = input.input.model || provider.defaultModel;
 

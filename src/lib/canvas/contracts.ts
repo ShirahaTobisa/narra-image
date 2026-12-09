@@ -6,6 +6,7 @@ import retentionFixture from "../../../contracts/canvas/v1/retention.json";
 import runFixture from "../../../contracts/canvas/v1/run.json";
 import sceneFixture from "../../../contracts/canvas/v1/scene.json";
 import statesFixture from "../../../contracts/canvas/v1/states.json";
+import { stripPixaiUnsupportedOptions } from "../generation/model-limits";
 
 import type {
   GenerationModeration,
@@ -223,18 +224,19 @@ export function canTransitionCanvasRun(from: CanvasRunState, to: CanvasRunState)
 
 export function normalizeCanvasRunParametersV1(parameters: CanvasGenerationParametersV1, references: number): CanvasRunParametersV1 {
   const imageInput = references > 0;
+  const cleaned = stripPixaiUnsupportedOptions(parameters.model, parameters);
   return {
-    providerMode: parameters.providerMode,
-    channelId: parameters.channelId,
-    model: parameters.model,
-    size: parameters.size,
-    quality: parameters.quality,
-    outputFormat: parameters.outputFormat,
-    outputCompression: parameters.outputFormat === "png" ? null : parameters.outputCompression ?? 100,
-    moderation: parameters.moderation,
-    count: imageInput ? CANVAS_LIMITS.imageOutputCount : parameters.count,
-    negativePrompt: imageInput ? null : parameters.negativePrompt,
-    seed: imageInput ? null : parameters.seed,
+    providerMode: cleaned.providerMode,
+    channelId: cleaned.channelId,
+    model: cleaned.model,
+    size: cleaned.size,
+    quality: cleaned.quality,
+    outputFormat: cleaned.outputFormat,
+    outputCompression: cleaned.outputFormat === "png" ? null : cleaned.outputCompression ?? 100,
+    moderation: cleaned.moderation,
+    count: imageInput ? CANVAS_LIMITS.imageOutputCount : cleaned.count,
+    negativePrompt: imageInput ? null : cleaned.negativePrompt,
+    seed: imageInput ? null : cleaned.seed,
     generationType: imageInput ? "image_to_image" : "text_to_image",
   };
 }

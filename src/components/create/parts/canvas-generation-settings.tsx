@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { calculateGenerationCost, describeModelPricing } from "@/lib/credits";
 import { CANVAS_LIMITS } from "@/lib/canvas/contracts";
 import { imageSizeLimits } from "@/lib/generation/sizes";
 import { constrainImageModelParameters, getDedicatedModelLimits, isVideoModel } from "@/lib/generation/model-limits";
@@ -70,11 +71,12 @@ export function CanvasGenerationSettings({ active, node, channels, editor, targe
   const limits = getDedicatedModelLimits(parameters.model);
   const sizeOptions = getImageSizeOptions(parameters.model, parameters.size);
   const draft = editor.readDraft(target);
-  const customSize = !limits?.resolution && (draft?.customSize ?? getSizeSelectValue(parameters.size) === "custom");
+  const customSize = !(limits?.resolution || limits?.sizes) && (draft?.customSize ?? getSizeSelectValue(parameters.size) === "custom");
   const fieldProps = { editor, target };
   const channel = channels.find((item) => item.id === parameters.channelId);
   const models = (channel?.models ?? [...new Set(channels.flatMap((item) => item.models))]).filter((model) => model !== "*" && !isVideoModel(model));
-  const imageMode = active.scene.edges.some((edge) => edge.kind === "image-input" && edge.target === node.id);
+  const referenceCount = active.scene.edges.filter((edge) => edge.kind === "image-input" && edge.target === node.id).length;
+  const imageMode = referenceCount > 0;
   const advanced = useRef<HTMLDetailsElement>(null);
   const focus = editor.state.focus;
   useLayoutEffect(() => {
@@ -88,7 +90,7 @@ export function CanvasGenerationSettings({ active, node, channels, editor, targe
         <label className={styles.field}><span>模型</span><select aria-label="节点模型" value={parameters.model} onChange={(event) => { if (models.includes(event.target.value)) onParameters({ model: event.target.value }); }}>
           {!models.includes(parameters.model) && parameters.model !== "*" && !isVideoModel(parameters.model) && <option value={parameters.model}>{parameters.model}</option>}{models.map((model) => <option key={model} value={model}>{model}</option>)}
         </select></label>}
-      <label className={styles.field}><span>输出尺寸</span><select aria-label="节点输出尺寸" value={limits?.resolution ? parameters.size : customSize ? "custom" : getSizeSelectValue(parameters.size)} onChange={(event) => {
+      <label className={styles.field}><span>输出尺寸</span><select aria-label="节点输出尺寸" value={(limits?.resolution || limits?.sizes) ? parameters.size : customSize ? "custom" : getSizeSelectValue(parameters.size)} onChange={(event) => {
         const option = sizeOptions.find((item) => item.value === event.target.value);
         if (!option) return;
         if (option.value === "custom") {
@@ -102,6 +104,7 @@ export function CanvasGenerationSettings({ active, node, channels, editor, targe
     {parameters.providerMode !== "custom" && draft?.fields.model && <CommitField {...fieldProps} field="model" value={parameters.model} />}
     {(customSize || draft?.fields.size) && <><CommitField {...fieldProps} field="size" value={parameters.size} placeholder="例如 1536x1024" /><p className={styles.helpText}>{limits?.resolution ? "尺寸将按原比例规整为 1K。" : `宽高按 ${imageSizeLimits.multiple}px 规整，最大边 ${imageSizeLimits.maxEdge}px。`}</p></>}
     {limits?.resolution && <p className={styles.helpText}>固定 1K，最多使用 1 张参考图，每次生成 1 张。</p>}
+    {parameters.providerMode === "built_in" && limits?.credits && <p className={styles.helpText}>预计 {calculateGenerationCost({ providerMode: parameters.providerMode, builtInCreditCost: 0, model: parameters.model, count: imageMode ? 1 : parameters.count, referenceCount })} 积分 · {describeModelPricing(parameters.model)}。提示词支持 LoRA 写法。</p>}
     {parameters.providerMode === "built_in" && <ModelQuotaNotice model={parameters.model} />}
     <details ref={advanced} className={styles.advancedSettings}>
       <summary>更多设置与连接</summary>
@@ -116,13 +119,13 @@ export function CanvasGenerationSettings({ active, node, channels, editor, targe
         }}><option value="">自动选择渠道</option>{parameters.channelId && !channel && <option value={parameters.channelId}>已保存的渠道（当前不可用）</option>}{channels.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label> :
         <><button type="button" className={styles.smallButton} onClick={onOpenProviderSettings}>配置此节点的 API 凭据</button><p className={styles.helpText}>凭据只在运行时提供，不保存在节点或画布中。</p></>}
       {imageMode ? <p className={styles.effectiveMode}>已连接图片：图生图每次固定输出 {CANVAS_LIMITS.imageOutputCount} 张。</p> : <label className={styles.field}><span>生成张数</span><select aria-label="节点生成张数" value={parameters.count} onChange={(event) => onParameters({ count: Number(event.target.value) })}>{Array.from({ length: limits?.maxOutputs ?? CANVAS_LIMITS.textOutputCount }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} 张</option>)}</select></label>}
-      <div className={styles.fieldPair}>
+      {!limits?.sizes && <div className={styles.fieldPair}>
         <label className={styles.field}><span>质量</span><select aria-label="节点质量" value={parameters.quality} onChange={(event) => { const option = QUALITY_OPTIONS.find((item) => item.value === event.target.value); if (option) onParameters({ quality: option.value }); }}>{QUALITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
         <label className={styles.field}><span>格式</span><select aria-label="节点输出格式" value={parameters.outputFormat} onChange={(event) => { const option = OUTPUT_FORMAT_OPTIONS.find((item) => item.value === event.target.value); if (option) onParameters({ outputFormat: option.value }); }}>{OUTPUT_FORMAT_OPTIONS.filter((option) => !limits?.formats || limits.formats.includes(option.value)).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      </div>
-      {(parameters.outputFormat !== "png" || draft?.fields.outputCompression) && <CommitField {...fieldProps} field="outputCompression" value={String(parameters.outputCompression ?? 100)} inputMode="numeric" />}
-      <label className={styles.field}><span>审核模式</span><select aria-label="节点审核模式" value={parameters.moderation} onChange={(event) => { const option = MODERATION_OPTIONS.find((item) => item.value === event.target.value); if (option) onParameters({ moderation: option.value }); }}>{MODERATION_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      {(!imageMode || draft?.fields.negativePrompt) && <CommitField {...fieldProps} field="negativePrompt" value={parameters.negativePrompt ?? ""} multiline />}
+      </div>}
+      {!limits?.sizes && (parameters.outputFormat !== "png" || draft?.fields.outputCompression) && <CommitField {...fieldProps} field="outputCompression" value={String(parameters.outputCompression ?? 100)} inputMode="numeric" />}
+      {parameters.providerMode === "custom" && !limits?.sizes && <label className={styles.field}><span>审核模式</span><select aria-label="节点审核模式" value={parameters.moderation} onChange={(event) => { const option = MODERATION_OPTIONS.find((item) => item.value === event.target.value); if (option) onParameters({ moderation: option.value }); }}>{MODERATION_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
+      {!limits?.sizes && (!imageMode || draft?.fields.negativePrompt) && <CommitField {...fieldProps} field="negativePrompt" value={parameters.negativePrompt ?? ""} multiline />}
       {(!imageMode || draft?.fields.seed) && <CommitField {...fieldProps} field="seed" value={parameters.seed === null ? "" : String(parameters.seed)} inputMode="numeric" placeholder="留空由模型决定" />}
       {children}
     </details>

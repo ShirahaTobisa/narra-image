@@ -73,6 +73,9 @@ func generateImages(ctx context.Context, storage *Storage, job GenerationJob, pr
 	if job.Count < 1 || job.Count > ImageMaxOutputCount {
 		return nil, ContractFailure{Code: errorProviderRequestInvalid, Message: "图片生成数量必须为 1 到 4 张"}
 	}
+	if job.Model == pixaiModel {
+		job.Size = pixaiRequestSize(job.Size)
+	}
 	// 以渠道算出的模型为准：兜底渠道会把用户选的模型换成它自己的默认模型
 	if provider.Model != "" {
 		job.Model = provider.Model
@@ -104,6 +107,14 @@ func generateImages(ctx context.Context, storage *Storage, job GenerationJob, pr
 		payload, err = generateWithImageGeneration(ctx, job, provider)
 	}
 	if err != nil {
+		if job.Model == pixaiModel {
+			var httpFailure ProviderHTTPError
+			var contractFailure ContractFailure
+			if (errors.As(err, &httpFailure) && httpFailure.StatusCode == http.StatusPaymentRequired) ||
+				(errors.As(err, &contractFailure) && contractFailure.httpFailure != nil && contractFailure.httpFailure.StatusCode == http.StatusPaymentRequired) {
+				return nil, ContractFailure{Code: errorProviderQuotaExhausted, Message: "渠道额度已用完，请稍后再试"}
+			}
+		}
 		return nil, err
 	}
 	maximumOutputs := job.Count
@@ -160,15 +171,17 @@ func generateWithImageGeneration(ctx context.Context, job GenerationJob, provide
 		"prompt": job.Prompt,
 		"size":   job.Size,
 	}
-	addOutputOptions(body, job)
-	if moderation := requestedModeration(job); moderation != "" {
-		body["moderation"] = moderation
-	}
-	if usesSiteChannel(job) {
-		body["safety_identifier"] = safetyIdentifier(job)
-	}
-	if job.NegativePrompt.Valid && strings.TrimSpace(job.NegativePrompt.String) != "" {
-		body["negative_prompt"] = job.NegativePrompt.String
+	if job.Model != pixaiModel {
+		addOutputOptions(body, job)
+		if moderation := requestedModeration(job); moderation != "" {
+			body["moderation"] = moderation
+		}
+		if usesSiteChannel(job) {
+			body["safety_identifier"] = safetyIdentifier(job)
+		}
+		if job.NegativePrompt.Valid && strings.TrimSpace(job.NegativePrompt.String) != "" {
+			body["negative_prompt"] = job.NegativePrompt.String
+		}
 	}
 	if job.Seed.Valid {
 		body["seed"] = job.Seed.Int32
@@ -201,16 +214,18 @@ func generateWithImageEdit(ctx context.Context, job GenerationJob, provider Prov
 		"prompt": job.Prompt,
 		"size":   job.Size,
 	}
-	if job.Quality != "" && job.Quality != "auto" {
-		fields["quality"] = job.Quality
-	}
-	if usesSiteChannel(job) {
-		fields["safety_identifier"] = safetyIdentifier(job)
-	}
-	if job.OutputFormat != "" && job.OutputFormat != "png" {
-		fields["output_format"] = job.OutputFormat
-		if job.OutputCompression.Valid {
-			fields["output_compression"] = strconv.Itoa(int(job.OutputCompression.Int32))
+	if job.Model != pixaiModel {
+		if job.Quality != "" && job.Quality != "auto" {
+			fields["quality"] = job.Quality
+		}
+		if usesSiteChannel(job) {
+			fields["safety_identifier"] = safetyIdentifier(job)
+		}
+		if job.OutputFormat != "" && job.OutputFormat != "png" {
+			fields["output_format"] = job.OutputFormat
+			if job.OutputCompression.Valid {
+				fields["output_compression"] = strconv.Itoa(int(job.OutputCompression.Int32))
+			}
 		}
 	}
 	for key, value := range fields {

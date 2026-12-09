@@ -48,6 +48,13 @@ describe("canvas direct Run and recovery", () => {
     expect(vi.mocked(f.api.port.submit).mock.calls[0][0].references).toHaveLength(1);
   });
 
+  it("names the PixAI reference limit when too many references are attached", async () => {
+    const f = fixture();
+    const { canvasId, nodeId } = await f.newGraph();
+    f.controller.updateParameters(canvasId, nodeId, { model: "tsubaki-3-flash" });
+    expect(() => f.controller.importReferences(canvasId, { files: ["a", "b", "c", "d", "e"].map((name) => file(`${name}.png`)), position: { x: 0, y: 0 }, attachToGenerationNodeId: nodeId })).toThrow("当前模型最多使用 4 张参考图");
+  });
+
   it("graph edits/connect/reorder/reuse never submit anything and keep direct input order", async () => {
     const f = fixture();
     const { canvasId, promptId, nodeId } = await f.newGraph();

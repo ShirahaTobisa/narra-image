@@ -552,6 +552,23 @@ describe("生成接口安全校验顺序", () => {
     expect(create).not.toHaveBeenCalled();
     expect(charge).not.toHaveBeenCalled();
   });
+  it.each([9, 10])("PixAI 一张参考图扣 10 积分并保留审核，余额 %i", async (credits) => {
+    const { create, charge } = submissionTransaction();
+    mockRequireCurrentUserRecord.mockResolvedValue({ credits, id: "user_1" });
+    mockGetGenerationChannelForModel.mockResolvedValue({ id: "pixai", baseUrl: "https://pix.mornye.uk/v1", creditCost: 5, defaultModel: "tsubaki-3-flash", models: ["tsubaki-3-flash"] });
+    const reference = new File(["image"], "ref.png", { type: "image/png" });
+    mockParseGenerateRequest.mockResolvedValue(buildRequestBody({ model: "tsubaki-3-flash", images: [reference], imageUrls: [], size: "512x768" }));
+    const response = await POST(new Request("https://app.unit.invalid/api/generate", { method: "POST" }));
+    expect(response.status).toBe(credits === 9 ? 402 : 200);
+    expect(mockCheckGenerationInput).toHaveBeenCalledWith(expect.objectContaining({ skipContentModeration: false }));
+    if (credits === 9) {
+      expect(create).not.toHaveBeenCalled();
+      expect(charge).not.toHaveBeenCalled();
+    } else {
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ size: "1152x1744", count: 1, creditsSpent: 10 }) }));
+      expect(charge).toHaveBeenCalledWith({ where: { id: "user_1", credits: { gte: 10 } }, data: { credits: { decrement: 10 } } });
+    }
+  });
 
   it("Seedream 以实际渠道跳过审核且4K请求归一为1K并按一张扣费", async () => {
     const { create, charge } = submissionTransaction();

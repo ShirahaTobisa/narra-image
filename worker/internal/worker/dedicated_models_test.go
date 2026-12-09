@@ -14,7 +14,7 @@ import (
 )
 
 func TestDedicatedModelRoutingAndLimits(t *testing.T) {
-	for _, model := range []string{seedreamModel, h3Model} {
+	for _, model := range []string{seedreamModel, h3Model, pixaiModel} {
 		if providerSupportsModel("gpt-image-2", model, []string{"*"}) {
 			t.Fatalf("wildcard accepted %s", model)
 		}
@@ -35,6 +35,11 @@ func TestDedicatedModelRoutingAndLimits(t *testing.T) {
 		{seedreamModel, "https://api.apimart.ai/v1", true},
 		{h3Model, "https://h3.coolhs.com/api/v1/", true},
 		{h3Model, "https://h3.coolhs.com/v1", true},
+		{pixaiModel, "https://pix.mornye.uk/v1", true},
+		{pixaiModel, "http://pix.mornye.uk/v1", false},
+		{pixaiModel, "https://key@pix.mornye.uk/v1", false},
+		{pixaiModel, "https://pix.mornye.uk/v1?x=1", false},
+		{pixaiModel, "https://pix.mornye.uk.evil.test/v1", false},
 		{seedreamModel, "https://api.apimart.ai.evil.test/v1", false},
 		{h3Model, "http://h3.coolhs.com/api/v1", false},
 		{h3Model, "https://h3.coolhs.com:444/api/v1", false},
@@ -85,6 +90,110 @@ func TestDedicatedModelRoutingAndLimits(t *testing.T) {
 		if err := validateDedicatedJob(job); err == nil {
 			t.Errorf("invalid Seedream job accepted: %+v", job)
 		}
+	}
+}
+
+func TestPixAILimitsAndLegacySizes(t *testing.T) {
+	job := GenerationJob{Model: pixaiModel, Count: 4, GenerationType: "TEXT_TO_IMAGE", Size: "auto", OutputFormat: "png"}
+	for _, size := range []string{"", "auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056", "1024x1024", "832x1216", "1216x832", "512x768", "672x1008", "1008x672", "1024x1536", "1024x1792", "1536x1024", "1792x1024"} {
+		job.Size = size
+		if err := validateDedicatedJob(job); err != nil {
+			t.Errorf("size %q: %v", size, err)
+		}
+	}
+	if pixaiRequestSize("1024x1792") != "1152x1744" || pixaiRequestSize("1792x1024") != "1744x1152" || pixaiRequestSize("1024x1024") != "1408x1408" || pixaiRequestSize("672x1008") != "1152x1744" {
+		t.Fatal("legacy size mapping failed")
+	}
+	job.Size = "1152x1744"
+	for _, mutate := range []func(*GenerationJob){
+		func(j *GenerationJob) { j.Count = 0 }, func(j *GenerationJob) { j.Count = 5 },
+		func(j *GenerationJob) { j.Size = "3840x2160" }, func(j *GenerationJob) { j.OutputFormat = "gif" },
+		func(j *GenerationJob) { j.OutputFormat = "webp" },
+		func(j *GenerationJob) { j.SourceImageURLs = []string{"1"} },
+		func(j *GenerationJob) { j.GenerationType = "IMAGE_TO_IMAGE"; j.Count = 1 },
+		func(j *GenerationJob) {
+			j.GenerationType = "IMAGE_TO_IMAGE"
+			j.Count = 2
+			j.SourceImageURLs = []string{"1"}
+		},
+		func(j *GenerationJob) {
+			j.GenerationType = "IMAGE_TO_IMAGE"
+			j.Count = 1
+			j.SourceImageURLs = []string{"1", "2", "3", "4", "5"}
+		},
+	} {
+		invalid := job
+		mutate(&invalid)
+		if err := validateDedicatedJob(invalid); err == nil {
+			t.Errorf("accepted invalid job: %+v", invalid)
+		}
+	}
+	job.GenerationType, job.Count, job.SourceImageURLs = "IMAGE_TO_IMAGE", 1, []string{"1", "2", "3", "4"}
+	if err := validateDedicatedJob(job); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPixAIProtocolAndQuotaFailure(t *testing.T) {
+	dedicatedTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Host != "pix.mornye.uk" {
+			t.Errorf("unexpected host: %s", r.URL.Host)
+		}
+		switch r.URL.Path {
+		case "/v1/images/generations":
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatal(err)
+			}
+			if body["model"] != pixaiModel || body["n"] != float64(4) || body["size"] != "1152x1744" || body["seed"] != float64(42) {
+				t.Errorf("unexpected request: %#v", body)
+			}
+			for _, forbidden := range []string{"negative_prompt", "quality", "output_format", "output_compression", "moderation", "safety_identifier"} {
+				if _, exists := body[forbidden]; exists {
+					t.Errorf("unexpected %s sent to PixAI: %#v", forbidden, body)
+				}
+			}
+			w.WriteHeader(http.StatusPaymentRequired)
+			_, _ = w.Write([]byte(`{"error":{"message":"budget exhausted"}}`))
+		case "/v1/images/edits":
+			if err := r.ParseMultipartForm(2 << 20); err != nil {
+				t.Fatal(err)
+			}
+			if r.FormValue("n") != "1" || len(r.MultipartForm.File["image"]) != 4 {
+				t.Errorf("unexpected edit form: %#v", r.MultipartForm)
+			}
+			for _, forbidden := range []string{"negative_prompt", "quality", "output_format", "output_compression", "safety_identifier"} {
+				if r.FormValue(forbidden) != "" {
+					t.Errorf("unexpected %s sent in PixAI edit form: %q", forbidden, r.FormValue(forbidden))
+				}
+			}
+			_, _ = w.Write([]byte(`{"data":[{"b64_json":"Y2F0"}]}`))
+		default:
+			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+	})
+	provider := ProviderConfig{Model: pixaiModel, BaseURL: "https://pix.mornye.uk/v1", AllowPrivateNetwork: true}
+	job := GenerationJob{
+		Model: pixaiModel, Count: 4, GenerationType: "TEXT_TO_IMAGE", Size: "1024x1792",
+		Quality: "xhigh", OutputFormat: "png", OutputCompression: sql.NullInt32{Int32: 80, Valid: true},
+		Moderation: "low", ProviderMode: "BUILT_IN", UserID: "user_1",
+		NegativePrompt: sql.NullString{String: "bad", Valid: true}, Seed: sql.NullInt32{Int32: 42, Valid: true},
+	}
+	_, err := generateImages(context.Background(), nil, job, provider)
+	failure := classifyProviderFailure(err)
+	if failure.Code != errorProviderQuotaExhausted || failure.Retryable || failure.HandoffUnknown {
+		t.Fatalf("unexpected failure: %+v", failure)
+	}
+	job.GenerationType, job.Count = "IMAGE_TO_IMAGE", 1
+	images := make([]SourceImage, 4)
+	for i := range images {
+		images[i] = SourceImage{Data: []byte("test"), MimeType: "image/png"}
+	}
+	if _, err := generateWithImageEdit(context.Background(), job, provider, images); err != nil {
+		t.Fatal(err)
+	}
+	if classifyProviderFailure(ProviderHTTPError{StatusCode: 402}).Code != errorProviderPolicyRejected {
+		t.Fatal("other providers' 402 classification changed")
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 
 const seedreamModel = "seedream-5-5"
 const h3Model = "h3"
+const pixaiModel = "tsubaki-3-flash"
 
 type DedicatedModelLimits struct {
 	Model              string   `json:"model"`
@@ -21,13 +22,14 @@ type DedicatedModelLimits struct {
 	MaxReferenceImages int      `json:"maxReferenceImages"`
 	MaxOutputs         int      `json:"maxOutputs"`
 	Formats            []string `json:"formats"`
+	Sizes              []string `json:"sizes"`
 	Durations          []int    `json:"durations"`
 	MaxEdge            int      `json:"maxEdge"`
 }
 
 func isDedicatedModel(model string) bool {
 	model = strings.TrimSpace(model)
-	return model == seedreamModel || model == h3Model
+	return model == seedreamModel || model == h3Model || model == pixaiModel
 }
 
 func dedicatedModelLimits(model string) (DedicatedModelLimits, error) {
@@ -61,6 +63,8 @@ func validateDedicatedProvider(model string, provider ProviderConfig) error {
 		case h3Model:
 			valid = strings.EqualFold(parsed.Hostname(), "h3.coolhs.com") &&
 				(path == "" || path == "/v1" || path == "/api/v1")
+		case pixaiModel:
+			valid = strings.EqualFold(parsed.Hostname(), "pix.mornye.uk") && path == "/v1"
 		default:
 			valid = false
 		}
@@ -82,7 +86,12 @@ func validateDedicatedJob(job GenerationJob) error {
 	invalid := func(message string) error {
 		return ContractFailure{Code: errorProviderRequestInvalid, Message: message}
 	}
-	if job.Count != limits.MaxOutputs || len(job.SourceImageURLs) > limits.MaxReferenceImages {
+	if job.Model == pixaiModel {
+		if job.Count < 1 || job.Count > limits.MaxOutputs || len(job.SourceImageURLs) > limits.MaxReferenceImages ||
+			(job.GenerationType == "IMAGE_TO_IMAGE" && job.Count != 1) {
+			return invalid("PixAI 文生图支持 1 到 4 张，图生图支持 1 张，最多使用 4 张参考图")
+		}
+	} else if job.Count != limits.MaxOutputs || len(job.SourceImageURLs) > limits.MaxReferenceImages {
 		return invalid("该模型每次仅生成一个结果，最多使用一张参考图")
 	}
 	imageInput := job.GenerationType == "IMAGE_TO_IMAGE" || job.GenerationType == "IMAGE_TO_VIDEO"
@@ -93,6 +102,16 @@ func validateDedicatedJob(job GenerationJob) error {
 		return invalid("带参考图时请选择图生图或图生视频")
 	}
 	if limits.Kind == "image" {
+		if job.Model == pixaiModel {
+			if !isImageGeneration(job) || !slices.Contains(limits.Formats, outputFormat(job)) {
+				return invalid("PixAI 仅支持生成 PNG 图片")
+			}
+			size := pixaiRequestSize(job.Size)
+			if size != "auto" && size != "" && !slices.Contains(limits.Sizes, size) {
+				return invalid("PixAI 不支持该图片尺寸")
+			}
+			return nil
+		}
 		if !isImageGeneration(job) || !slices.Contains(limits.Formats, outputFormat(job)) {
 			return invalid("Seedream 仅支持生成 PNG 或 JPEG 图片")
 		}
@@ -106,6 +125,27 @@ func validateDedicatedJob(job GenerationJob) error {
 		return invalid("H3 仅支持 4、6、8 秒视频，尺寸最长边不能超过 1440")
 	}
 	return nil
+}
+
+func pixaiRequestSize(size string) string {
+	switch size {
+	case "1024x1024", "2048x2048":
+		return "1408x1408"
+	case "512x768", "672x992", "672x1008", "832x1216", "1024x1536", "1024x1792":
+		return "1152x1744"
+	case "992x672", "1008x672", "1216x832", "1536x1024", "1792x1024":
+		return "1744x1152"
+	case "1024x1360":
+		return "1232x1632"
+	case "1360x1024":
+		return "1632x1232"
+	case "1024x1824", "1152x2048":
+		return "1056x1888"
+	case "1824x1024", "2048x1152":
+		return "1888x1056"
+	default:
+		return size
+	}
 }
 
 func validateDedicatedSources(images []SourceImage) error {

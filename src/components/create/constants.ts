@@ -25,8 +25,26 @@ const ONE_K_SIZE_OPTIONS: SizeOption[] = ["1:1", "3:2", "2:3", "16:9", "9:16", "
   label: "1K", detail: ratio, value: calculateImageSize("1K", ratio)!,
 }));
 
-export function getImageSizeOptions(model: string, size: SizeOption["value"]) {
-  if (getDedicatedModelLimits(model)?.resolution !== "1K") return SIZE_OPTIONS;
+const PIXAI_SIZE_LABELS: Readonly<Record<string, { label: string; detail: string }>> = {
+  "1152x1744": { label: "2K 竖图", detail: "2:3 · 1152x1744" },
+  "1744x1152": { label: "2K 横图", detail: "3:2 · 1744x1152" },
+  "1408x1408": { label: "2K 方图", detail: "1:1 · 1408x1408" },
+  "1232x1632": { label: "2K 微竖", detail: "3:4 · 1232x1632" },
+  "1632x1232": { label: "2K 微横", detail: "4:3 · 1632x1232" },
+  "1056x1888": { label: "2K 竖屏", detail: "9:16 · 1056x1888" },
+  "1888x1056": { label: "2K 宽屏", detail: "16:9 · 1888x1056" },
+};
+
+export function getImageSizeOptions(model: string, size: SizeOption["value"]): SizeOption[] {
+  const limits = getDedicatedModelLimits(model);
+  if (limits?.sizes) return [
+    { detail: "模型决定", label: "自动", value: "auto" },
+    ...limits.sizes.map((value) => {
+      const meta = PIXAI_SIZE_LABELS[value];
+      return { label: meta?.label ?? value, detail: meta?.detail, value: value as SizeOption["value"] };
+    }),
+  ];
+  if (limits?.resolution !== "1K") return SIZE_OPTIONS;
   return ONE_K_SIZE_OPTIONS.some((option) => option.value === size)
     ? ONE_K_SIZE_OPTIONS
     : [...ONE_K_SIZE_OPTIONS, { label: "1K · 当前比例", value: size }];

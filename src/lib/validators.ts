@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { GENERATION_PROMPT_MAX_LENGTH } from "@/lib/generation/limits";
+import { stripPixaiUnsupportedOptions } from "@/lib/generation/model-limits";
 
 import type { GenerationSizeToken } from "@/lib/types";
 import type { SerializedFeaturedWork } from "@/lib/prisma-mappers";
@@ -106,14 +107,17 @@ export const generateSchema = z.object({
   durationSeconds: z.number().int().min(1).max(60).optional().nullable(),
   aspectRatio: z.enum(["16:9", "9:16", "1:1"]).optional().nullable(),
   size: generationSizeSchema,
-}).transform((value) => ({
-  ...value,
-  // PNG 无损不用压缩；GIF 上游不支持自定义压缩，带了会被拒。
-  outputCompression:
-    value.outputFormat === "png" || value.outputFormat === "gif"
-      ? null
-      : value.outputCompression ?? 100,
-}));
+}).transform((value) => {
+  const cleaned = stripPixaiUnsupportedOptions(value.model, value);
+  return {
+    ...cleaned,
+    // PNG 无损不用压缩；GIF 上游不支持自定义压缩，带了会被拒。
+    outputCompression:
+      cleaned.outputFormat === "png" || cleaned.outputFormat === "gif"
+        ? null
+        : cleaned.outputCompression ?? 100,
+  };
+});
 
 export const inviteCreateSchema = z.object({
   note: z.string().trim().max(120).optional().nullable(),
@@ -259,7 +263,7 @@ export const externalImageGenerationSchema = z.object({
   size: generationSizeSchema.optional(),
 }).transform((value) => {
   const outputFormat = value.outputFormat ?? value.output_format ?? "png";
-  return {
+  const base = {
     count: value.count ?? value.n ?? 1,
     model: value.model,
     moderation: value.moderation ?? "auto",
@@ -275,6 +279,7 @@ export const externalImageGenerationSchema = z.object({
     seed: value.seed ?? null,
     size: value.size ?? "auto",
   };
+  return stripPixaiUnsupportedOptions(value.model, base);
 });
 
 export const externalImageEditSchema = externalImageGenerationSchema;
@@ -339,17 +344,23 @@ const canvasParameterShape = {
   seed: z.number().int().positive().max(2147483647).nullable().default(null),
 };
 
-export const canvasGenerationParametersSchema = z.object(canvasParameterShape).strict().transform((value) => ({
-  ...value,
-  outputCompression: value.outputFormat === "png" ? null : value.outputCompression ?? 100,
-}));
+export const canvasGenerationParametersSchema = z.object(canvasParameterShape).strict().transform((value) => {
+  const cleaned = stripPixaiUnsupportedOptions(value.model, value);
+  return {
+    ...cleaned,
+    outputCompression: cleaned.outputFormat === "png" ? null : cleaned.outputCompression ?? 100,
+  };
+});
 export const canvasRunParametersSchema = z.object({
   ...canvasParameterShape,
   generationType: z.enum(["text_to_image", "image_to_image"]),
-}).strict().transform((value) => ({
-  ...value,
-  outputCompression: value.outputFormat === "png" ? null : value.outputCompression ?? 100,
-}));
+}).strict().transform((value) => {
+  const cleaned = stripPixaiUnsupportedOptions(value.model, value);
+  return {
+    ...cleaned,
+    outputCompression: cleaned.outputFormat === "png" ? null : cleaned.outputCompression ?? 100,
+  };
+});
 
 export const canvasImportedSourceSchema = z.object({ kind: z.literal("imported"), assetId: canvasCanonicalIdSchema }).strict();
 export const canvasLocalSourceSchema = z.object({ kind: z.literal("local"), blobId: canvasClientIdSchema, uploadId: canvasClientIdSchema }).strict();

@@ -4,6 +4,13 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { normalizeProviderModels } from "@/lib/generation/contracts";
+import {
+  filterBuiltinPixaiPrompts,
+  PIXAI_BUILTIN_PROMPTS,
+  PIXAI_BUILTIN_SOURCE_OPTION,
+  PIXAI_BUILTIN_SOURCE_SLUG,
+} from "@/lib/prompts/builtin-pixai-prompts";
 import type { AdminPromptSource, PromptLibraryPrompt } from "@/lib/prompts/types";
 
 export const ALL_PROMPT_SOURCES = "all";
@@ -38,13 +45,57 @@ export async function setPromptSourceEnabled(id: string, isEnabled: boolean) {
   return serializePromptSource(updated);
 }
 
+async function isPixaiChannelActive(): Promise<boolean> {
+  const activeChannels = await db.providerChannel.findMany({
+    select: { defaultModel: true, models: true },
+    where: { isActive: true },
+  });
+  return activeChannels.some((channel) =>
+    normalizeProviderModels(channel.defaultModel, channel.models).includes("tsubaki-3-flash"),
+  );
+}
+
 export async function listPrompts(query: PromptListQuery = {}) {
   const page = Math.max(1, query.page ?? 1);
   const pageSize = Math.min(60, Math.max(1, query.pageSize ?? PROMPT_PAGE_SIZE));
+  const selectedSource = query.source?.trim();
+  const pixaiActive = await isPixaiChannelActive();
+  const onlyBuiltinPixai = pixaiActive && selectedSource === PIXAI_BUILTIN_SOURCE_SLUG;
+
+  if (onlyBuiltinPixai) {
+    const matchedBuiltin = filterBuiltinPixaiPrompts({ keyword: query.keyword, tags: query.tags });
+    const sources = await db.promptSource.findMany({
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      select: { id: true, itemCount: true, name: true, slug: true },
+      where: { isEnabled: true },
+    });
+    const start = (page - 1) * pageSize;
+    return {
+      categories: [
+        ...sources.map((source) => ({
+          id: source.id,
+          itemCount: source.itemCount,
+          name: source.name,
+          slug: source.slug,
+        })),
+        PIXAI_BUILTIN_SOURCE_OPTION,
+      ],
+      items: matchedBuiltin.slice(start, start + pageSize),
+      page,
+      pageSize,
+      tags: collectTags(PIXAI_BUILTIN_PROMPTS.flatMap((item) => item.tags)),
+      total: matchedBuiltin.length,
+    };
+  }
+
   const where = buildPromptWhere(query);
   const sourceWhere = buildPromptSourceWhere(query.source);
+  const appendBuiltinPixai = pixaiActive && (!selectedSource || selectedSource === ALL_PROMPT_SOURCES);
+  const matchedBuiltin = appendBuiltinPixai
+    ? filterBuiltinPixaiPrompts({ keyword: query.keyword, tags: query.tags })
+    : [];
 
-  const [items, total, tagsRows, sources] = await Promise.all([
+  const [items, dbTotal, tagsRows, sources] = await Promise.all([
     db.promptLibraryItem.findMany({
       include: {
         source: {
@@ -80,18 +131,30 @@ export async function listPrompts(query: PromptListQuery = {}) {
     }),
   ]);
 
+  const serializedDbItems = items.map(serializePrompt);
+  const remainingSlots = Math.max(0, pageSize - serializedDbItems.length);
+  const builtinStart = Math.max(0, (page - 1) * pageSize - dbTotal);
+  const trailingBuiltinSlice =
+    appendBuiltinPixai && remainingSlots > 0
+      ? matchedBuiltin.slice(builtinStart, builtinStart + remainingSlots)
+      : [];
+  const builtinTags = appendBuiltinPixai ? PIXAI_BUILTIN_PROMPTS.flatMap((item) => item.tags) : [];
+
   return {
-    categories: sources.map((source) => ({
-      id: source.id,
-      itemCount: source.itemCount,
-      name: source.name,
-      slug: source.slug,
-    })),
-    items: items.map(serializePrompt),
+    categories: [
+      ...sources.map((source) => ({
+        id: source.id,
+        itemCount: source.itemCount,
+        name: source.name,
+        slug: source.slug,
+      })),
+      ...(pixaiActive ? [PIXAI_BUILTIN_SOURCE_OPTION] : []),
+    ],
+    items: [...serializedDbItems, ...trailingBuiltinSlice],
     page,
     pageSize,
-    tags: collectTags(tagsRows.flatMap((item) => item.tags)),
-    total,
+    tags: collectTags([...tagsRows.flatMap((item) => item.tags), ...builtinTags]),
+    total: dbTotal + matchedBuiltin.length,
   };
 }
 

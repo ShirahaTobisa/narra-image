@@ -86,6 +86,8 @@ type GeneratorStudioProps = {
   initialGenerationPage?: ConversationGenerationsPage | null;
   initialConversations?: SessionInfo[];
   initialPrompt?: string;
+  initialModel?: string;
+  initialSize?: GenerationSizeToken;
   channels?: ChannelInfo[];
   savedProvider?: SavedProviderInfo | null;
   turnstile?: StudioTurnstile | null;
@@ -130,6 +132,8 @@ function StudioWorkspace({
   initialGenerationPage = null,
   initialConversations = EMPTY_CONVERSATIONS,
   initialPrompt = "",
+  initialModel,
+  initialSize,
   channels: availableChannels = EMPTY_CHANNELS,
   savedProvider = null,
   turnstile = null,
@@ -187,14 +191,22 @@ function StudioWorkspace({
   const [generationType, setGenerationType] = useState<GenerationType>("text_to_image");
   const [prompt, setPrompt] = useState(initialPrompt);
   const [negativePrompt, setNegativePrompt] = useState("");
+  const initialMatchedChannel = useMemo(() => {
+    if (!initialModel) return null;
+    return (
+      channels.find((ch) => ch.defaultModel === initialModel || ch.models.includes(initialModel)) ?? null
+    );
+  }, [channels, initialModel]);
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(
-    channels[0]?.id ?? null,
+    initialMatchedChannel?.id ?? channels[0]?.id ?? null,
   );
   const selectedChannel = useMemo(
     () => channels.find((c) => c.id === selectedChannelId) ?? channels[0] ?? null,
     [channels, selectedChannelId],
   );
-  const [model, setModel] = useState(selectedChannel?.defaultModel || "gpt-image-2");
+  const [model, setModel] = useState(
+    initialMatchedChannel && initialModel ? initialModel : (selectedChannel?.defaultModel || "gpt-image-2"),
+  );
   const [selectedProviderMode, setProviderMode] = useState<ProviderSelectionMode>("built_in");
   // 站点关了自填渠道时一律按平台渠道走，旧草稿里存的自填也不恢复
   const providerMode: ProviderSelectionMode = customProviderEnabled ? selectedProviderMode : "built_in";
@@ -211,7 +223,7 @@ function StudioWorkspace({
   const activeModel = providerMode === "custom" ? customProvider.model : model;
   const modelLimits = getDedicatedModelLimits(activeModel);
   const maxReferenceImages = modelLimits?.maxReferenceImages ?? MAX_REFERENCE_IMAGES;
-  const [requestedSize, setSize] = useState<GenerationSizeToken>("auto");
+  const [requestedSize, setSize] = useState<GenerationSizeToken>(initialSize ?? "auto");
   const [customSizeMode, setCustomSizeMode] = useState(false);
   const [customWidth, setCustomWidth] = useState("2048");
   const [customHeight, setCustomHeight] = useState("2048");
@@ -365,7 +377,7 @@ function StudioWorkspace({
     }
   }, [activeSessionId, registerConversationJob, sessionGenerations, updateGeneration]);
 
-  const sizeSelectValue = modelLimits?.resolution ? size : customSizeMode ? "custom" : getSizeSelectValue(size);
+  const sizeSelectValue = (modelLimits?.resolution || modelLimits?.sizes) ? size : customSizeMode ? "custom" : getSizeSelectValue(size);
   const normalizedCustomSize = normalizeGenerationSize(`${customWidth}x${customHeight}`);
 
   // 自定义尺寸的输入态校验：覆盖空值 / 超出最大边 / 像素数过大 / 极端长宽比四种典型问题。
@@ -784,14 +796,15 @@ function StudioWorkspace({
                 const formData = new FormData();
                 formData.append("generationType", "image_to_image");
                 formData.append("model", snapshot.model);
-                formData.append("moderation", snapshot.moderation);
-                if (snapshot.outputFormat !== "png") {
+                const pixaiFlash = Boolean(getDedicatedModelLimits(snapshot.model)?.sizes);
+                formData.append("moderation", pixaiFlash ? "auto" : snapshot.moderation);
+                if (!pixaiFlash && snapshot.outputFormat !== "png") {
                   formData.append("outputCompression", String(snapshot.outputCompression));
                 }
-                formData.append("outputFormat", snapshot.outputFormat);
+                formData.append("outputFormat", pixaiFlash ? "png" : snapshot.outputFormat);
                 formData.append("prompt", snapshot.prompt);
                 formData.append("providerMode", snapshot.providerMode);
-                formData.append("quality", snapshot.quality);
+                formData.append("quality", pixaiFlash ? "auto" : snapshot.quality);
                 formData.append("size", snapshot.size);
                 if (snapshot.providerMode === "built_in" && snapshot.selectedChannelId) {
                   formData.append("channelId", snapshot.selectedChannelId);
@@ -835,14 +848,14 @@ function StudioWorkspace({
                 count: snapshot.count,
                 customProvider: snapshot.customProvider,
                 generationType: "text_to_image",
-                moderation: snapshot.moderation,
+                moderation: getDedicatedModelLimits(snapshot.model)?.sizes ? "auto" : snapshot.moderation,
                 model: snapshot.model,
-                negativePrompt: snapshot.negativePrompt || null,
-                outputCompression: snapshot.outputFormat === "png" ? null : snapshot.outputCompression,
-                outputFormat: snapshot.outputFormat,
+                negativePrompt: getDedicatedModelLimits(snapshot.model)?.sizes ? null : (snapshot.negativePrompt || null),
+                outputCompression: getDedicatedModelLimits(snapshot.model)?.sizes || snapshot.outputFormat === "png" ? null : snapshot.outputCompression,
+                outputFormat: getDedicatedModelLimits(snapshot.model)?.sizes ? "png" : snapshot.outputFormat,
                 prompt: snapshot.prompt,
                 providerMode: snapshot.providerMode,
-                quality: snapshot.quality,
+                quality: getDedicatedModelLimits(snapshot.model)?.sizes ? "auto" : snapshot.quality,
                 replaceGenerationId: snapshot.replaceGenerationId || undefined,
                 size: snapshot.size,
                 turnstileToken: snapshot.challenge.token || undefined,
@@ -1318,6 +1331,7 @@ function StudioWorkspace({
             onChangeModel: setModel,
             providerMode,
             activeModel,
+            count,
             onOpenCustomProviderSettings: openCustomProviderSettings,
             onSubmit: handleSubmit,
             canSubmit: Boolean(prompt.trim().length >= 2 && (!needsTurnstile || turnstileToken)),

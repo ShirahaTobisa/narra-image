@@ -15,6 +15,7 @@ import { persistGeneratedImage } from "@/lib/storage/persist-generated-image";
 import { failGenerationJobAndRefund } from "@/lib/generation/job-refund";
 import { assertExternalGenerationAllowed } from "@/lib/moderation/check";
 import { dedicatedGenerationSize } from "@/lib/providers/dedicated-provider";
+import { stripPixaiUnsupportedOptions } from "@/lib/generation/model-limits";
 import { assertModelDailyQuotaAvailable, modelDailyQuotaError } from "@/lib/server/model-daily-quota";
 import type { ImageReservation } from "@/lib/storage/image-contract";
 import { bindManagedImageOutputs, closeManagedImageReservation, reserveManagedImageOutputs } from "@/lib/storage/managed-image-storage";
@@ -199,13 +200,19 @@ async function runAcceptedExternalGeneration({
   const env = getEnv();
   const requestedModel = input.model?.trim() || env.BUILTIN_PROVIDER_MODEL;
   const builtInProvider = await getGenerationChannelForModel(requestedModel);
-  input = { ...input, model: requestedModel, size: dedicatedGenerationSize({ ...input, model: requestedModel, count }, input.sourceImages?.length ?? 0) };
+  const cleaned = stripPixaiUnsupportedOptions(requestedModel, { ...input, model: requestedModel });
+  input = {
+    ...cleaned,
+    size: dedicatedGenerationSize({ ...cleaned, count }, cleaned.sourceImages?.length ?? 0),
+  };
   await assertExternalGenerationAllowed(user.id, input, { baseUrl: builtInProvider.baseUrl, model: requestedModel });
   await assertModelDailyQuotaAvailable(user.id, requestedModel);
   const cost = calculateGenerationCost({
     builtInCreditCost: builtInProvider.creditCost,
     providerMode: "built_in",
     count,
+    model: requestedModel,
+    referenceCount: input.sourceImages?.length ?? 0,
   });
   const sourceImages = input.sourceImages ?? [];
   const model = input.model || builtInProvider.defaultModel;

@@ -137,7 +137,7 @@ if (local.blocked) return local;
 // 然后才构造和发送完整远程审核请求。
 ```
 
-## 8. Seedream / H3 专用准入与每日名额
+## 8. Seedream / H3 / PixAI 专用准入与每日名额
 
 ### 范围
 
@@ -145,16 +145,17 @@ if (local.blocked) return local;
 
 ### 签名
 
-- `usesDedicatedProvider({ baseUrl }, model)` 只接受 HTTPS `api.apimart.ai/v1 + seedream-5-5` 或 `h3.coolhs.com` 的根路径、`/v1`、`/api/v1 + h3`；禁止凭据、查询参数、fragment 和非标准端口。
+- `usesDedicatedProvider({ baseUrl }, model)` 只接受 HTTPS `api.apimart.ai/v1 + seedream-5-5`、`h3.coolhs.com` 的根路径、`/v1`、`/api/v1 + h3`，或 `pix.mornye.uk/v1 + tsubaki-3-flash`（PixAI）；禁止凭据、查询参数、fragment 和非标准端口。返回值表示是否免站内审核：Seedream/H3 为 true；PixAI 只绑定渠道，返回 false，照常审核。
 - `dedicatedGenerationSize(input, referenceCount)` 在上传和扣费前限制参数。`contracts/generation/v1/dedicated-models.json` 是 Node/Go/UI 共享限制；专用模型不得使用 GPT wildcard 渠道。
-- `GET /api/me/model-quotas` 要求登录，返回 `{ dateKey, resetAt, models: [{ model, limit, used, remaining, userUsed, userRemaining }] }`，`private, no-store`，不返回其他用户 ID。
-- `ModelDailyUsage` 主键 `(model,dateKey,userId)`；`jobId` 唯一且 `ON DELETE SET NULL`。`GenerationJob_model_daily_quota` 插入触发器预占，`GenerationJob_release_model_daily_quota` 更新触发器释放；Worker readiness 必须验证表、函数和启用的正确触发器绑定。
+- `GET /api/me/model-quotas` 要求登录，返回 `{ dateKey, resetAt, models: [{ model, limit, perUser, used, remaining, userUsed, userUsedCount, userRemaining }] }`，`private, no-store`，不返回其他用户 ID。
+- `ModelDailyUsage` 主键 `(model,dateKey,userId,slot)`，slot 从 1 起、每账号每天最多 perUser 个（迁移前的旧行为 1）；`jobId` 唯一且 `ON DELETE SET NULL`。`GenerationJob_model_daily_quota` 插入触发器预占，`GenerationJob_release_model_daily_quota` 更新触发器释放；Worker readiness 必须验证表、slot 列、函数和启用的正确触发器绑定。
 
 ### 契约
 
 - Seedream 固定 1K、PNG/JPEG、最多一张参考图和一个输出；H3 单参考/单结果、4/6/8 秒、最长边不超过 1440。超大 Seedream 尺寸按原比例收敛到 1K，Worker 请求显式带 1K，不能采用供应商默认 2K。
+- PixAI（`tsubaki-3-flash`）文生图 1～4 张、图生图 1 张，最多 4 张参考图，输出格式固定 PNG（`formats: ["png"]`）；尺寸限 `auto` 与 7 个原生 2K 尺寸（`1152x1744`、`1744x1152`、`1408x1408`、`1232x1632`、`1632x1232`、`1056x1888`、`1888x1056`，上游与 1K 同价 1,900 credits），常见 1K/OpenAI 尺寸（如 `1024x1024`、`832x1216`、`512x768`、`1024x1536`、`1024x1792`、`1536x1024`、`1792x1024` 等）自动等比升频为对应原生 2K 尺寸，其余超限尺寸（如 4K `3840x2160`）拒绝。因 `tsubaki-3-flash` 上游 `negativePrompt=off` 且不接收 OpenAI 专有调节项，网页、Canvas、外部 API 与 Go Worker 统一通过 `stripPixaiUnsupportedOptions` / Worker 分支剔除 `negativePrompt`、`quality`、`outputFormat`、`outputCompression`、`moderation`、`safety_identifier`（不再对无效负向词做误审或透传）；文生图提示词里的 `<lora:…>` 原样交给网关（参考图模式下上游互斥，前端给防呆提示、网关自动剥离）。按目录 `credits` 计费：每张输出 8 积分加每张参考图 2 积分，不用渠道 `creditCost`，网页、API、Go gateway 都按实际参考图数算。
 - 只由服务端已选定的可信渠道决定跳过词库、本机 NSFW、远程审核和预审；仍校验参考图格式/大小，保留封禁、人工暂停、账户处罚和计费。客户端同名字段无效，头像及广场审核不变。
-- 两模型分别每天全站 10 次、每账号每模型 1 次，UTC+9 零点重置；排队即占名额。Node 网页、Canvas、API 与 Go gateway 共用数据库裁决，预查询仅改善提示。
+- 名额按模型分开：Seedream/H3 各自全站每天 10 次、每账号 1 次；PixAI 全站 200 次、每账号 10 次（按任务计，一次出多张也算一次）。UTC+9 零点重置；排队即占名额。Node 网页、Canvas、API 与 Go gateway 共用数据库裁决，预查询仅改善提示。目录的 `dailyQuota` 只管提示和预查询，裁决用触发器里写死的数字，改名额要同时改目录并新增迁移。
 - 写任务事务使用 `READ COMMITTED`，触发器在 `(model,dateKey)` 的事务级 advisory lock 后检查最新用量；不能改为保留旧快照的 `REPEATABLE READ`。任务和扣款回滚时用量同回滚。
 - 明确 `FAILED`、`creditsSpent=0`、handoff 为 NULL/NOT_STARTED/RESOLVED 且无图片/视频结果才退名额。`HANDOFF_UNKNOWN`、`RESULT_PERSIST_FAILED` 和部分结果保留；删除历史、换 API Key、进程重启均不重置。
 
@@ -163,10 +164,11 @@ if (local.blocked) return local;
 | 条件 | 结果 |
 | --- | --- |
 | 模型/渠道不匹配 | `MODEL_NOT_SUPPORTED_BY_CHANNEL`，不跳过审核、不送上游 |
-| 同账号当天已用该模型 | `MODEL_DAILY_QUOTA_USED`，HTTP 429，不扣费 |
-| 该模型全站当天已满 10 次 | `MODEL_DAILY_QUOTA_EXHAUSTED`，HTTP 429，不扣费 |
+| 同账号当天已用满该模型的个人名额 | `MODEL_DAILY_QUOTA_USED`，HTTP 429，不扣费 |
+| 该模型全站当天名额已满 | `MODEL_DAILY_QUOTA_EXHAUSTED`，HTTP 429，不扣费 |
 | 无会话访问余额接口 | HTTP 401 |
 | 供应商明确失败，非内容拒绝 | `PROVIDER_GENERATION_FAILED`，不能误记违规 |
+| PixAI 网关返回 402（子密钥预算用完） | `PROVIDER_QUOTA_EXHAUSTED`，退款、退名额，不记违规；其他渠道的 402 归类不变 |
 
 Prisma 7 的真实触发器标记在 `error.meta.driverAdapterError.cause.originalCode/originalMessage`（P0001 + 固定码）；外层 raw 为 P2010、model create 为 P2039，不能只按外层码识别。
 
@@ -181,6 +183,7 @@ Prisma 7 的真实触发器标记在 `error.meta.driverAdapterError.cause.origin
 - `dedicated-provider.test.ts`、`moderation-check.test.ts`、`generate-route-security.test.ts`：可信渠道例外、参数边界、伪造绕过字段无效和 GPT 原审核保留。
 - `model-daily-quota.test.ts`、`model-quota-notice.test.tsx`：UTC+9 跨日、分模型/分账号、429 安全提示、会话及私有缓存、前端剩余次数。
 - 隔离 PostgreSQL 完整迁移后，以独立连接检查 20 人并发最多 10、同账号并发最多 1、失败/取消释放、未知及部分交付保留、历史删除、事务回滚和昨日用量。Worker DB 契约测试覆盖缺失/禁用/错绑 quota guard 不可 ready。
+- PixAI：`credits.test.ts`（每张 8、每张参考图 2）、`dedicated-provider.test.ts`、`external-generation-service.test.ts` 与 `dedicated_models_test.go`（渠道绑定、原生 2K 尺寸映射、张数、无效参数剔除、402 只对 PixAI 归为额度用完）、`canvas-generate-parser.test.ts` 与 `parse-generate-request.test.ts`（PixAI 自动清洗负向词与 OpenAI 专属参数）、`pixai-lora-bar.test.tsx`（浏览器 CORS 直连 LoRA 市场、异步解析不覆盖并发输入、图生图互斥提示）。隔离 PostgreSQL 实测全站预填 190 后 30 人并发恰好成功 10 个、单人 15 并发恰好 10 个、释放后复用 slot；Worker DB 契约覆盖缺 slot 列不可 ready。
 
 ### Wrong / Correct
 

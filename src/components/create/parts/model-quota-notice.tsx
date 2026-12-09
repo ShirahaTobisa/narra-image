@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { isDedicatedModel } from "@/lib/generation/model-limits";
+import { getModelDailyQuotaLimits, isDedicatedModel } from "@/lib/generation/model-limits";
 import { cn } from "@/lib/utils";
 
 type ModelQuotaNoticeProps = { model: string; className?: string };
@@ -41,8 +41,9 @@ export function ModelQuotaNotice({ model, className }: ModelQuotaNoticeProps) {
   }, [dedicated, model]);
   if (!dedicated) return null;
   const quota = status?.model === model ? status.quota : undefined;
+  const limits = getModelDailyQuotaLimits(model);
   return <div className={cn("text-xs leading-relaxed text-[var(--ink-soft)]", className)}>
-    <p>此模型全站每天 10 次，每个账号每天 1 次，先到先得；每天 UTC+9 零点重置。</p>
+    <p>此模型全站每天 {limits.limit} 次，每个账号每天 {limits.perUser} 次，先到先得；每天日本时间零点重置。</p>
     <p role="status" aria-live="polite">{quota ? `全站今日剩余 ${quota.remaining} / ${quota.limit} 次 · 你今日剩余 ${quota.userRemaining} 次` : quota === null ? "额度暂时无法读取，以提交时核验结果为准。" : "正在查询今日剩余额度…"}</p>
   </div>;
 }

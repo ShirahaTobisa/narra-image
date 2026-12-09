@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getCheckInSummary } from "@/lib/benefits/config";
 import { db } from "@/lib/db";
+import { normalizeGenerationSize } from "@/lib/generation/sizes";
 import { serializeUser } from "@/lib/prisma-mappers";
 import { getCurrentUserRecord } from "@/lib/server/current-user";
 import { getPublicTurnstileConfig } from "@/lib/auth/turnstile";
@@ -61,6 +62,10 @@ export default async function CreatePage({ searchParams }: CreatePageProps) {
   const params = await searchParams;
   const rawPrompt = Array.isArray(params?.prompt) ? params?.prompt[0] : params?.prompt;
   const initialPrompt = typeof rawPrompt === "string" ? rawPrompt.slice(0, 8000) : "";
+  const rawModel = Array.isArray(params?.model) ? params?.model[0] : params?.model;
+  const initialModel = typeof rawModel === "string" ? rawModel.trim().slice(0, 120) : undefined;
+  const rawSize = Array.isArray(params?.size) ? params?.size[0] : params?.size;
+  const initialSize = typeof rawSize === "string" ? (normalizeGenerationSize(rawSize) ?? undefined) : undefined;
   const serializedChannels = filterChannelsByKind(mergeChannelsForUsers(channels.map((ch) => ({
     creditCost: ch.creditCost,
     defaultModel: ch.defaultModel,
@@ -81,6 +86,8 @@ export default async function CreatePage({ searchParams }: CreatePageProps) {
           checkInSummary={checkInSummary}
           currentUser={currentUser}
           initialPrompt={initialPrompt}
+          initialModel={initialModel}
+          initialSize={initialSize}
           initialGenerationPage={initialGenerationPage}
           initialConversations={conversations.map((conversation) => ({ ...conversation, generationIds: [] }))}
           channels={serializedChannels}

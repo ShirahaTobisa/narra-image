@@ -35,6 +35,14 @@ type ApiResponse<T> = {
 
 const ALL_SOURCE = "all";
 
+function buildCreateHref(item: PromptLibraryPrompt, canCreate: boolean): string {
+  if (!canCreate) return "/login";
+  const params = new URLSearchParams({ prompt: item.prompt });
+  if (item.recommendedModel) params.set("model", item.recommendedModel);
+  if (item.recommendedSize) params.set("size", item.recommendedSize);
+  return `/create?${params.toString()}`;
+}
+
 export function PromptLibraryBoard({ canCreate, initialData, isAdmin }: PromptLibraryBoardProps) {
   const [data, setData] = useState(initialData);
   const [keyword, setKeyword] = useState("");
@@ -469,7 +477,7 @@ function PromptCard({
             {copied ? <Check className="size-5 text-[var(--accent)]" /> : <Copy className="size-5" />}
           </button>
           <Link
-            href={canCreate ? `/create?prompt=${encodeURIComponent(item.prompt)}` : "/login"}
+            href={buildCreateHref(item, canCreate)}
             onClick={(e) => e.stopPropagation()}
             className="flex size-11 items-center justify-center rounded-full bg-[#21170f]/90 text-white shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-[var(--accent)]"
             title="去创作"
@@ -526,7 +534,7 @@ function PromptCard({
           {copied ? "已复制" : "复制提示词"}
         </button>
         <Link
-          href={canCreate ? `/create?prompt=${encodeURIComponent(item.prompt)}` : "/login"}
+          href={buildCreateHref(item, canCreate)}
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#21170f] to-[#3a291b] dark:from-[var(--ink)] dark:to-[var(--ink-soft)] dark:text-[var(--on-ink)] py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-sm hover:shadow-[var(--accent)]/20"
         >
           <WandSparkles className="size-3.5" />
@@ -632,7 +640,7 @@ function PromptDetailDialog({
             {/* Quick Actions */}
             <div className="mt-6 flex flex-col gap-2.5">
               <Link
-                href={canCreate ? `/create?prompt=${encodeURIComponent(item.prompt)}` : "/login"}
+                href={buildCreateHref(item, canCreate)}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#21170f] to-[#3a291b] dark:from-[var(--ink)] dark:to-[var(--ink-soft)] dark:text-[var(--on-ink)] px-5 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:from-[var(--accent)] hover:to-[var(--accent)] hover:shadow-lg"
               >
                 <WandSparkles className="size-4" />
@@ -661,7 +669,7 @@ function PromptDetailDialog({
               rel="noreferrer"
               className="mt-4 flex items-center justify-center gap-1 text-xs font-semibold text-[var(--ink-soft)] transition-colors hover:text-[var(--accent)]"
             >
-              <span>在 GitHub 上查看此提示词来源</span>
+              <span>{item.sourceUrl.includes("pixai.art") ? "在 PixAI 上查看此画风模型来源" : "在 GitHub 上查看此提示词来源"}</span>
               <ExternalLink className="size-3" />
             </a>
           </div>

@@ -11,7 +11,7 @@ import type { GenerationItem } from "../types";
 import type { CanvasClientApi, CanvasSubmissionResult } from "./client-api";
 import type { CanvasCapacityReservation } from "./commands";
 import {
-  CanvasCommandError, canvasControllerErrorMessage as errorMessage,
+  CanvasCommandError, canvasControllerErrorMessage as errorMessage, assertModelReferenceLimit,
   type CanvasControllerEntry as Entry, type CanvasPreparation as Preparation,
   type CanvasControllerOptions,
 } from "./controller-types";
@@ -110,7 +110,7 @@ export function createCanvasRunCommands(context: CanvasRunCommandContext) {
     // shell creation, upload, challenge acquisition, or any asynchronous work.
     const projection = resolveCanvasRunProjectionV1(scene, { canvasId, nodeId, runId: origin.runId }, inputRuntime(entry)).projection;
     if (isVideoModel(projection.params.model) || projection.params.model === "*") throw new CanvasCommandError("imageModel");
-    if (projection.references.length > (getDedicatedModelLimits(projection.params.model)?.maxReferenceImages ?? CANVAS_LIMITS.referencesPerRun)) throw new CanvasCommandError("modelReferences");
+    assertModelReferenceLimit(projection.references.length, getDedicatedModelLimits(projection.params.model)?.maxReferenceImages ?? CANVAS_LIMITS.referencesPerRun);
     projection.params = constrainImageModelParameters(projection.params);
     const originals = captures(entry, scene);
     const count = normalizeCanvasRunParametersV1(projection.params, projection.references.length).count;

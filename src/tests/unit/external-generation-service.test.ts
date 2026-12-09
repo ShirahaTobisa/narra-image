@@ -54,6 +54,7 @@ vi.mock("@/lib/db", () => ({
   db: {
     $transaction: mockTransaction,
     contentReview: { count: vi.fn(async () => 0), create: mockCreateReview },
+    modelDailyUsage: { findMany: vi.fn(async () => []) },
     generationJob: {
       count: vi.fn(async () => 0),
       findFirst: mockFindGenerationJob,
@@ -591,5 +592,77 @@ describe("外部 API 生成服务", () => {
     ).rejects.toThrow("渠道请求失败");
 
     expect(mockFailGenerationJobAndRefund).not.toHaveBeenCalled();
+  });
+
+  it("外部 API 调用 PixAI tsubaki-3-flash 时自动升级原生 2K 尺寸、剔除无效参数并按 8+2*参考图计费", async () => {
+    mockGetActiveChannels.mockResolvedValue([
+      {
+        apiKey: "pixai-subkey",
+        baseUrl: "https://pix.mornye.uk/v1",
+        creditCost: 5,
+        defaultModel: "tsubaki-3-flash",
+        id: "channel_pixai",
+        models: ["tsubaki-3-flash"],
+        name: "PixAI 渠道",
+      },
+    ]);
+    mockFindGenerationJob.mockResolvedValue({
+      createdAt: new Date("2026-12-10T00:00:00.000Z"),
+      errorMessage: null,
+      id: "job_1",
+      images: [{ height: 1744, url: "https://example.com/pixai.png", width: 1152 }],
+      model: "tsubaki-3-flash",
+      status: "SUCCEEDED",
+    });
+
+    await runExternalGeneration({
+      apiKeyId: "key_1",
+      input: {
+        count: 1,
+        generationType: "image_to_image",
+        model: "tsubaki-3-flash",
+        moderation: "low",
+        negativePrompt: "lowres, watermark",
+        outputCompression: 75,
+        outputFormat: "webp",
+        prompt: "1girl, starry balcony",
+        quality: "xhigh",
+        size: "832x1216",
+        sourceImages: [
+          { data: Buffer.from(canvasPng()), fileName: "r1.png", mimeType: "image/png" },
+          { data: Buffer.from(canvasPng()), fileName: "r2.png", mimeType: "image/png" },
+        ],
+      },
+      user: { credits: 500, id: "user_1" },
+    });
+
+    expect(mockAssertModeration).toHaveBeenCalledWith(
+      "user_1",
+      expect.objectContaining({
+        model: "tsubaki-3-flash",
+        negativePrompt: null,
+        outputFormat: "png",
+        outputCompression: null,
+        quality: "auto",
+        moderation: "auto",
+        size: "1152x1744",
+      }),
+      { baseUrl: "https://pix.mornye.uk/v1", model: "tsubaki-3-flash" },
+    );
+    expect(mockCreateGenerationJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          model: "tsubaki-3-flash",
+          size: "1152x1744",
+          outputFormat: "png",
+          outputCompression: null,
+          quality: "auto",
+          moderation: "auto",
+          negativePrompt: null,
+          count: 1,
+          creditsSpent: 12, // 1 * 8 + 2 * 2
+        }),
+      }),
+    );
   });
 });

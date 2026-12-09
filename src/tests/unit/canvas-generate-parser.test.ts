@@ -43,6 +43,20 @@ describe("opt-in canvas generation transport", () => {
     expect(result).toMatchObject({ count: 1, generationType: "image_to_image", negativePrompt: null, seed: null, imageUrls: [], images: [] });
   });
 
+  it("PixAI 画布节点自动清洗不支持的负向词、质量、格式与审核参数，其他模型图生图仍拦截负向词", () => {
+    const run = wire();
+    run.parameters = { ...run.parameters, model: "tsubaki-3-flash", size: "auto", count: 1, generationType: "image_to_image", negativePrompt: "lowres", quality: "high", outputFormat: "webp", outputCompression: 80, moderation: "low", seed: null };
+    run.input.references = [{ sourceNodeId: id(5), kind: "imported", assetId: "asset_a", ordinal: 1 }];
+    expect(canvasRunSchema.parse(run).parameters).toMatchObject({
+      negativePrompt: null,
+      quality: "auto",
+      outputFormat: "png",
+      outputCompression: null,
+      moderation: "auto",
+    });
+    expect(() => canvasRunSchema.parse({ ...run, parameters: { ...run.parameters, model: "gpt-image-2" } })).toThrow("参考图生成仅支持单张输出及图片编辑参数");
+  });
+
   it("keeps custom credentials and CAPTCHA exclusively in transient request fields", async () => {
     const run = wire();
     run.parameters.providerMode = "custom";

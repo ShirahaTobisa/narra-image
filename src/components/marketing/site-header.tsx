@@ -45,6 +45,7 @@ export async function SiteHeader({
     { href: "/prompts", label: "提示词库" },
     ...(getEnv().VIDEO_ENABLED ? [{ href: "/video", label: "视频" }] : []),
     { href: "/works", label: "作品" },
+    { href: "/guide", label: "使用指南" },
     ...(currentUser && apiEnabled ? [{ href: "/api-keys", label: "API" }] : []),
     ...(currentUser?.role === "admin"
       ? [{ href: "/admin", label: "管理后台" }]

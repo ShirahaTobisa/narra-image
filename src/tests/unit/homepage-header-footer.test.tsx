@@ -41,7 +41,7 @@ describe("homepage header variant and account behavior", () => {
   it.each([null, user, { ...user, role: "admin" as const }])("retains existing permission-sensitive routes: %j", async (currentUser) => {
     const { container } = render(await SiteHeader({ currentUser, variant: "home", activeHref: "/" }));
     const navigation = screen.getByRole("navigation", { name: "主导航" });
-    for (const [name, href] of [["首页", "/"], ["创作台", "/create"], ["提示词库", "/prompts"], ["视频", "/video"], ["作品", "/works"]]) {
+    for (const [name, href] of [["首页", "/"], ["创作台", "/create"], ["提示词库", "/prompts"], ["视频", "/video"], ["作品", "/works"], ["使用指南", "/guide"]]) {
       expect(within(navigation).getByRole("link", { name })).toHaveAttribute("href", href);
     }
     expect(Boolean(within(navigation).queryByRole("link", { name: "API" }))).toBe(Boolean(currentUser));

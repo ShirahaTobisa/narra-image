@@ -1,10 +1,10 @@
 import "server-only";
 
 import { GenerationContractError } from "@/lib/generation/contracts";
-import { getDedicatedModelLimits } from "@/lib/generation/model-limits";
+import { getDedicatedModelLimits, normalizePixaiImageSize } from "@/lib/generation/model-limits";
 import { calculateImageSize, parseImageSize, type GenerationSizeToken } from "@/lib/generation/sizes";
 
-/** Only a server-selected, explicitly supported vendor/model pair may use its own content policy. */
+/** Validate the model/vendor binding; content-policy exemptions remain explicit. */
 export function usesDedicatedProvider(channel: { baseUrl: string }, model: string): boolean {
   if (!getDedicatedModelLimits(model)) return false;
   const url = new URL(channel.baseUrl);
@@ -13,9 +13,10 @@ export function usesDedicatedProvider(channel: { baseUrl: string }, model: strin
   const supported = secure && (
     model === "seedream-5-5" && url.hostname === "api.apimart.ai" && path === "/v1"
     || model === "h3" && url.hostname === "h3.coolhs.com" && ["", "/v1", "/api/v1"].includes(path)
+    || model === "tsubaki-3-flash" && url.hostname === "pix.mornye.uk" && path === "/v1"
   );
   if (!supported) throw new GenerationContractError("MODEL_NOT_SUPPORTED_BY_CHANNEL");
-  return true;
+  return model === "seedream-5-5" || model === "h3";
 }
 
 type DedicatedInput = {
@@ -33,11 +34,17 @@ export function dedicatedGenerationSize(input: DedicatedInput, referenceCount: n
   const limits = getDedicatedModelLimits(input.model ?? "");
   if (!limits) return input.size;
   if ((limits.kind === "video") !== input.generationType.endsWith("_video")) {
-    throw new Error(limits.kind === "video" ? "H3 请在视频页使用" : "Seedream 5.5 只支持图片生成");
+    throw new Error(limits.kind === "video" ? "H3 请在视频页使用" : "此模型只支持图片生成");
   }
-  if (referenceCount > limits.maxReferenceImages) throw new Error("此模型最多支持一张参考图");
-  if (input.count > limits.maxOutputs) throw new Error("此模型每次只能生成一个结果");
+  if (referenceCount > limits.maxReferenceImages) throw new Error(limits.maxReferenceImages === 1 ? "此模型最多支持一张参考图" : `此模型最多支持 ${limits.maxReferenceImages} 张参考图`);
+  if (input.count > limits.maxOutputs) throw new Error(limits.maxOutputs === 1 ? "此模型每次只能生成一个结果" : `此模型每次最多生成 ${limits.maxOutputs} 张图`);
   if (limits.kind === "image") {
+    if (limits.sizes) {
+      if (!limits.formats?.includes(input.outputFormat)) throw new Error("PixAI 仅支持 PNG 输出格式");
+      const size = normalizePixaiImageSize(input.size);
+      if (size !== "auto" && !limits.sizes.includes(size)) throw new Error("请选择 PixAI 支持的图片尺寸");
+      return size;
+    }
     if (!limits.formats?.includes(input.outputFormat)) throw new Error("Seedream 5.5 仅支持 PNG 或 JPEG");
     return input.size === "auto" ? "auto" : calculateImageSize("1K", input.size) ?? "1024x1024";
   }

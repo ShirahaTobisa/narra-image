@@ -3,6 +3,30 @@ import { GENERATION_UPLOAD_TOO_LARGE } from "@/lib/generation/limits";
 import { parseGenerateRequest } from "@/lib/generation/parse-generate-request";
 
 describe("生成请求解析", () => {
+  it("strips unsupported PixAI Flash options (negativePrompt, quality, outputFormat, compression, moderation) across schemas", async () => {
+    const body = new FormData();
+    body.append("model", "tsubaki-3-flash");
+    body.append("prompt", "a blue landscape");
+    body.append("negativePrompt", "blurry, watermark");
+    body.append("quality", "xhigh");
+    body.append("outputFormat", "webp");
+    body.append("outputCompression", "75");
+    body.append("moderation", "low");
+    body.append("size", "1152x1744");
+    body.append("referenceImages", new File(["fixture"], "ref.png", { type: "image/png" }));
+    expect(await parseGenerateRequest(body)).toMatchObject({
+      model: "tsubaki-3-flash",
+      negativePrompt: null,
+      quality: "auto",
+      outputFormat: "png",
+      outputCompression: null,
+      moderation: "auto",
+      size: "1152x1744",
+      count: 1,
+    });
+    body.set("model", "gpt-image-2");
+    expect(await parseGenerateRequest(body)).toMatchObject({ model: "gpt-image-2", negativePrompt: null, quality: "xhigh", outputFormat: "webp", outputCompression: 75 });
+  });
   it.each(["image_to_image", "image_to_video"])("JSON %s 缺少受支持的参考图输入时拒绝", async (generationType) => {
     const request = new Request("https://example.com/api/generate", {
       method: "POST",

@@ -633,11 +633,12 @@ model ModelDailyUsage {
   model     String
   dateKey   String
   userId    String
+  slot      Int          @default(1)
   jobId     String?       @unique
   createdAt DateTime      @default(now())
   job       GenerationJob? @relation(fields: [jobId], references: [id], onDelete: SetNull)
 
-  @@id([model, dateKey, userId])
+  @@id([model, dateKey, userId, slot])
 }
 
 model GeneratedVideo {
