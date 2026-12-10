@@ -664,5 +664,77 @@ describe("外部 API 生成服务", () => {
         }),
       }),
     );
+
+    // 验证 tsubaki-3-pro：保留文生图负向提示词、限制单次 1 张、按 18 积分计费
+    mockCreateGenerationJob.mockClear();
+    mockGetActiveChannels.mockResolvedValue([
+      {
+        apiKey: "pixai-subkey",
+        baseUrl: "https://pix.mornye.uk/v1",
+        creditCost: 5,
+        defaultModel: "tsubaki-3-flash",
+        id: "channel_pixai",
+        models: ["tsubaki-3-flash", "tsubaki-3-pro"],
+        name: "PixAI 渠道",
+      },
+    ]);
+    mockFindGenerationJob.mockResolvedValue({
+      createdAt: new Date("2026-12-10T00:00:00.000Z"),
+      errorMessage: null,
+      id: "job_1",
+      images: [{ height: 1744, url: "https://example.com/pixai-pro.png", width: 1152 }],
+      model: "tsubaki-3-pro",
+      status: "SUCCEEDED",
+    });
+
+    await expect(
+      runExternalGeneration({
+        apiKeyId: "key_1",
+        input: {
+          count: 2,
+          generationType: "text_to_image",
+          model: "tsubaki-3-pro",
+          moderation: "auto",
+          outputFormat: "png",
+          prompt: "1girl",
+          quality: "auto",
+          size: "1152x1744",
+        },
+        user: { credits: 500, id: "user_1" },
+      }),
+    ).rejects.toThrow("一个结果");
+
+    await runExternalGeneration({
+      apiKeyId: "key_1",
+      input: {
+        count: 1,
+        generationType: "text_to_image",
+        model: "tsubaki-3-pro",
+        moderation: "low",
+        negativePrompt: "lowres, bad hands",
+        outputCompression: 80,
+        outputFormat: "webp",
+        prompt: "1girl, masterpiece",
+        quality: "high",
+        size: "832x1216",
+      },
+      user: { credits: 500, id: "user_1" },
+    });
+
+    expect(mockCreateGenerationJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          model: "tsubaki-3-pro",
+          size: "1152x1744",
+          outputFormat: "png",
+          outputCompression: null,
+          quality: "auto",
+          moderation: "auto",
+          negativePrompt: "lowres, bad hands",
+          count: 1,
+          creditsSpent: 18,
+        }),
+      }),
+    );
   });
 });

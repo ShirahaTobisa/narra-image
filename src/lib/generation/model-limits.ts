@@ -14,22 +14,29 @@ export function getModelDailyQuotaLimits(model: string) {
   return { ...catalog.dailyQuota, ...getDedicatedModelLimits(model)?.dailyQuota };
 }
 
-/** PixAI Tsubaki.3 Flash 官方 features 标记 negativePrompt=off，且 quality/outputFormat/outputCompression/moderation 均不适用，统一在此一处清洗。 */
-export function isPixaiFlashModel(model: string | null | undefined) {
+/** PixAI Tsubaki.3 家族判定与参数清洗：
+ *  - tsubaki-3-flash 与 tsubaki-3-pro 均直出 PNG，不适用 OpenAI 专属 quality/outputFormat/outputCompression/moderation；
+ *  - tsubaki-3-flash (8步蒸馏) 上游 negativePrompt=off，自动剔除负向词；
+ *  - tsubaki-3-pro (28步精绘) 上游原生支持文生图 negativePrompt（带参考图时与负向词互斥，由通用 image_to_image 规则置空）。 */
+export function isPixaiModel(model: string | null | undefined) {
   return Boolean(model && getDedicatedModelLimits(model)?.sizes);
+}
+
+export function isPixaiFlashModel(model: string | null | undefined) {
+  return model?.trim() === "tsubaki-3-flash";
 }
 
 export function stripPixaiUnsupportedOptions<T extends Record<string, unknown>>(
   model: string | null | undefined,
   options: T,
 ): T {
-  if (!isPixaiFlashModel(model)) return options;
+  if (!isPixaiModel(model)) return options;
   const next: Record<string, unknown> = { ...options };
   if ("outputFormat" in next) next.outputFormat = "png";
   if ("quality" in next) next.quality = "auto";
   if ("moderation" in next) next.moderation = "auto";
   if ("outputCompression" in next) next.outputCompression = null;
-  if ("negativePrompt" in next) {
+  if ("negativePrompt" in next && isPixaiFlashModel(model)) {
     // ReusableGenerationConfig 需要空字符串给前端草稿框，其余 Schema / 任务结构体一律置 null
     next.negativePrompt = typeof next.negativePrompt === "string" && "sourceImageUrls" in next ? "" : null;
   }

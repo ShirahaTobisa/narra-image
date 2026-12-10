@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { calculateGenerationCost, describeModelPricing } from "@/lib/credits";
 import { CANVAS_LIMITS } from "@/lib/canvas/contracts";
 import { imageSizeLimits } from "@/lib/generation/sizes";
-import { constrainImageModelParameters, getDedicatedModelLimits, isVideoModel } from "@/lib/generation/model-limits";
+import { constrainImageModelParameters, getDedicatedModelLimits, isPixaiFlashModel, isVideoModel } from "@/lib/generation/model-limits";
 
 import { CANVAS_PARAMETER_LABELS, canvasEditorKey, type CanvasEditorPort, type CanvasEditorTarget, type CanvasParameterField } from "../canvas/editor-state";
 import { isCanvasSaveShortcut } from "../canvas/renderer-adapter";
@@ -125,7 +125,7 @@ export function CanvasGenerationSettings({ active, node, channels, editor, targe
       </div>}
       {!limits?.sizes && (parameters.outputFormat !== "png" || draft?.fields.outputCompression) && <CommitField {...fieldProps} field="outputCompression" value={String(parameters.outputCompression ?? 100)} inputMode="numeric" />}
       {parameters.providerMode === "custom" && !limits?.sizes && <label className={styles.field}><span>审核模式</span><select aria-label="节点审核模式" value={parameters.moderation} onChange={(event) => { const option = MODERATION_OPTIONS.find((item) => item.value === event.target.value); if (option) onParameters({ moderation: option.value }); }}>{MODERATION_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
-      {!limits?.sizes && (!imageMode || draft?.fields.negativePrompt) && <CommitField {...fieldProps} field="negativePrompt" value={parameters.negativePrompt ?? ""} multiline />}
+      {!isPixaiFlashModel(parameters.model) && (!imageMode || draft?.fields.negativePrompt) && <CommitField {...fieldProps} field="negativePrompt" value={parameters.negativePrompt ?? ""} multiline />}
       {(!imageMode || draft?.fields.seed) && <CommitField {...fieldProps} field="seed" value={parameters.seed === null ? "" : String(parameters.seed)} inputMode="numeric" placeholder="留空由模型决定" />}
       {children}
     </details>

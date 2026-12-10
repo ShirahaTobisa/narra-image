@@ -35,7 +35,8 @@ describe("ChannelManager", () => {
     expect(active).toHaveAttribute("aria-checked", "false");
     expect(active).toBeDisabled();
     expect(screen.getByRole("button", { name: "创建渠道" })).toBeDisabled();
-    await userEvent.click(screen.getByText("Seedream 5.5 / H3 配置说明"));
+    await userEvent.click(screen.getByText("PixAI / Seedream 5.5 / H3 配置说明"));
+    expect(screen.getByText(/https:\/\/pix\.mornye\.uk\/v1/)).toHaveTextContent("tsubaki-3-pro");
     expect(screen.getByText(/https:\/\/api\.apimart\.ai\/v1/)).toHaveTextContent("seedream-5-5");
     expect(screen.getByText(/https:\/\/h3\.coolhs\.com\/api\/v1/)).toHaveTextContent("API Key 填 H3 卡密");
     expect(fetch).not.toHaveBeenCalled();

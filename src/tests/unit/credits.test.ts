@@ -8,8 +8,15 @@ import {
 } from "@/lib/credits";
 
 describe("积分规则", () => {
-  it.each([[1, 0, 8], [4, 0, 32], [1, 1, 10], [1, 4, 16]])("PixAI %i 输出、%i 参考收费 %i", (count, referenceCount, expected) => {
-    const input = { providerMode: "built_in" as const, builtInCreditCost: 5, model: "tsubaki-3-flash", count, referenceCount };
+  it.each([
+    ["tsubaki-3-flash", 1, 0, 8],
+    ["tsubaki-3-flash", 1, 1, 10],
+    ["tsubaki-3-flash", 1, 4, 16],
+    ["tsubaki-3-pro", 1, 0, 18],
+    ["tsubaki-3-pro", 1, 1, 22],
+    ["tsubaki-3-pro", 1, 4, 34],
+  ] as const)("PixAI %s %i 输出、%i 参考收费 %i", (model, count, referenceCount, expected) => {
+    const input = { providerMode: "built_in" as const, builtInCreditCost: 5, model, count, referenceCount };
     expect(calculateGenerationCost(input)).toBe(expected);
     expect(hasEnoughCredits({ ...input, credits: expected - 1 })).toBe(false);
     expect(hasEnoughCredits({ ...input, credits: expected })).toBe(true);
@@ -21,6 +28,7 @@ describe("积分规则", () => {
   });
   it("PixAI 的价格说明跟着模型目录走", () => {
     expect(describeModelPricing("tsubaki-3-flash")).toBe("每张输出 8 积分，每张参考图额外 2 积分");
+    expect(describeModelPricing("tsubaki-3-pro")).toBe("每张输出 18 积分，每张参考图额外 4 积分");
   });
   it("内置渠道按实际输出张数计费", () => {
     expect(

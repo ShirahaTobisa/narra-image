@@ -14,17 +14,17 @@ describe("dedicated provider admission", () => {
   it.each(["https://api.openai.com/v1", "https://api.apimart.ai.example.com/v1", "http://api.apimart.ai/v1", "https://api.apimart.ai/v1?secret=x"])("rejects mismatched dedicated channel %s", (baseUrl) => {
     expect(() => usesDedicatedProvider({ baseUrl }, "seedream-5-5")).toThrow();
   });
-  it.each(["seedream-5-5", "h3", "tsubaki-3-flash"])("does not send %s through a GPT wildcard", (model) => {
+  it.each(["seedream-5-5", "h3", "tsubaki-3-flash", "tsubaki-3-pro"])("does not send %s through a GPT wildcard", (model) => {
     expect(channelSupportsModel({ defaultModel: "gpt-image-2", models: ["*"], model })).toBe(false);
     expect(channelSupportsModel({ defaultModel: model, models: [], model })).toBe(true);
   });
   it("keeps existing GPT wildcard routing", () => {
     expect(channelSupportsModel({ defaultModel: "gpt-image-2", models: ["*"], model: "gpt-image-2.6-flare" })).toBe(true);
   });
-  it("binds PixAI to its gateway while retaining site moderation", () => {
-    expect(usesDedicatedProvider({ baseUrl: "https://pix.mornye.uk/v1" }, "tsubaki-3-flash")).toBe(false);
-    expect(() => usesDedicatedProvider({ baseUrl: "https://api.apimart.ai/v1" }, "tsubaki-3-flash")).toThrow();
-    const pixai = { ...image, model: "tsubaki-3-flash", count: 4 };
+  it.each(["tsubaki-3-flash", "tsubaki-3-pro"])("binds PixAI %s to its gateway with single-output 2K limits while retaining site moderation", (model) => {
+    expect(usesDedicatedProvider({ baseUrl: "https://pix.mornye.uk/v1" }, model)).toBe(false);
+    expect(() => usesDedicatedProvider({ baseUrl: "https://api.apimart.ai/v1" }, model)).toThrow();
+    const pixai = { ...image, model, count: 1 };
     expect(dedicatedGenerationSize({ ...pixai, size: "512x768" }, 4)).toBe("1152x1744");
     expect(dedicatedGenerationSize({ ...pixai, size: "672x992" }, 4)).toBe("1152x1744");
     expect(dedicatedGenerationSize({ ...pixai, size: "1024x1536" }, 0)).toBe("1152x1744");
@@ -32,7 +32,7 @@ describe("dedicated provider admission", () => {
     expect(dedicatedGenerationSize({ ...pixai, size: "1024x1024" }, 0)).toBe("1408x1408");
     expect(() => dedicatedGenerationSize({ ...pixai, outputFormat: "webp" }, 0)).toThrow("PNG");
     expect(() => dedicatedGenerationSize(pixai, 5)).toThrow("4 张参考图");
-    expect(() => dedicatedGenerationSize({ ...pixai, count: 5 }, 0)).toThrow("4 张图");
+    expect(() => dedicatedGenerationSize({ ...pixai, count: 2 }, 0)).toThrow("一个结果");
     expect(() => dedicatedGenerationSize({ ...pixai, size: "3840x2160" }, 0)).toThrow("尺寸");
   });
   it("rejects extra references and multiple outputs before admission", () => {

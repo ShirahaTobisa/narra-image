@@ -10,11 +10,12 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(
 
 describe("dedicated model daily quota notice", () => {
   it("shows PixAI quota and preserves all supported sizes", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ data: { models: [{ model: "tsubaki-3-flash", limit: 200, perUser: 10, remaining: 190, userRemaining: 8, userUsed: true }] } })));
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ data: { models: [{ model: "tsubaki-3-flash", limit: 110, perUser: 8, remaining: 102, userRemaining: 6, userUsed: true }] } })));
     render(<ModelQuotaNotice model="tsubaki-3-flash" />);
-    expect(screen.getByText(/全站每天 200 次，每个账号每天 10 次/)).toBeInTheDocument();
-    expect(await screen.findByText("全站今日剩余 190 / 200 次 · 你今日剩余 8 次")).toBeInTheDocument();
+    expect(screen.getByText(/全站每天 110 次，每个账号每天 8 次/)).toBeInTheDocument();
+    expect(await screen.findByText("全站今日剩余 102 / 110 次 · 你今日剩余 6 次")).toBeInTheDocument();
     expect(getImageSizeOptions("tsubaki-3-flash", "1152x1744").map((option) => option.value)).toEqual(["auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"]);
+    expect(getImageSizeOptions("tsubaki-3-pro", "1152x1744").map((option) => option.value)).toEqual(["auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"]);
   });
 
   it("does not fetch or show dedicated limits for GPT", () => {

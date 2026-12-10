@@ -50,9 +50,10 @@ async function isPixaiChannelActive(): Promise<boolean> {
     select: { defaultModel: true, models: true },
     where: { isActive: true },
   });
-  return activeChannels.some((channel) =>
-    normalizeProviderModels(channel.defaultModel, channel.models).includes("tsubaki-3-flash"),
-  );
+  return activeChannels.some((channel) => {
+    const models = normalizeProviderModels(channel.defaultModel, channel.models);
+    return models.includes("tsubaki-3-flash") || models.includes("tsubaki-3-pro");
+  });
 }
 
 export async function listPrompts(query: PromptListQuery = {}) {

@@ -32,7 +32,7 @@ export default async function GuidePage() {
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--ink-soft)] sm:text-base">
             面向全体社区成员的快速上手手册：涵盖每日积分获取、各模型定位与每日限额、
-            <strong>PixAI <code className="rounded bg-[var(--surface-strong)] px-1.5 py-0.5 font-mono text-xs">tsubaki-3-flash</code> 原生 2K 二次元出图与 LoRA 挂载</strong>、限时存图下载以及外部 API 接入。
+            <strong>PixAI <code className="rounded bg-[var(--surface-strong)] px-1.5 py-0.5 font-mono text-xs">tsubaki-3-flash</code> / <code className="rounded bg-[var(--surface-strong)] px-1.5 py-0.5 font-mono text-xs">tsubaki-3-pro</code> 原生 2K 二次元出图与 LoRA 挂载</strong>、限时存图下载以及外部 API 接入。
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -100,10 +100,17 @@ export default async function GuidePage() {
                   </tr>
                   <tr>
                     <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">tsubaki-3-flash</td>
-                    <td className="py-3.5 pr-4">纯正日系二次元立绘 / CG，原生 2K 直出，支持 PixAI LoRA 挂载</td>
+                    <td className="py-3.5 pr-4">8 步极速二次元试稿，原生 2K 直出，支持 PixAI LoRA 挂载（无需负向词）</td>
                     <td className="py-3.5 pr-4">每张 8 积分（每张参考图 +2）</td>
-                    <td className="py-3.5 pr-4">全站 200 次 / 每人 10 次</td>
-                    <td className="py-3.5">文生图 1~4 张；图生图 1 张（最多 4 张参考图）</td>
+                    <td className="py-3.5 pr-4">全站 110 次 / 每人 8 次</td>
+                    <td className="py-3.5">单次 1 张（图生图最多 4 张参考图）</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">tsubaki-3-pro</td>
+                    <td className="py-3.5 pr-4">28 步旗舰精绘二次元立绘 / CG，原生 2K 直出，支持 LoRA + 负向提示词</td>
+                    <td className="py-3.5 pr-4">每张 18 积分（每张参考图 +4）</td>
+                    <td className="py-3.5 pr-4">全站 65 次 / 每人 3 次</td>
+                    <td className="py-3.5">单次 1 张（图生图最多 4 张参考图）</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--ink)]">seedream-5-5</td>
@@ -124,22 +131,23 @@ export default async function GuidePage() {
             </div>
           </article>
 
-          {/* 3. PixAI tsubaki-3-flash 指南 */}
+          {/* 3. PixAI Tsubaki.3 双档指南 */}
           <article className="rounded-3xl border border-[var(--accent)]/35 bg-[var(--paper)]/95 p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-2 text-[var(--accent)]">
               <Palette className="size-5" />
               <h2 className="font-serif text-xl font-bold text-[var(--ink)] sm:text-2xl">
-                三、PixAI <code className="font-mono text-lg text-[var(--accent)]">tsubaki-3-flash</code> 二次元原生 2K 与 LoRA 玩法
+                三、PixAI <code className="font-mono text-lg text-[var(--accent)]">tsubaki-3-flash / pro</code> 二次元原生 2K 与 LoRA 玩法
               </h2>
             </div>
 
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--ink-soft)]">
               <div>
-                <h3 className="font-semibold text-[var(--ink)]">1. 原生 2K 黄金画幅（不加价！）</h3>
+                <h3 className="font-semibold text-[var(--ink)]">1. 高低双档搭配 + 原生 2K 黄金画幅（每次固定 1 张）</h3>
                 <p className="mt-1">
-                  切换至 <code className="font-mono text-xs">tsubaki-3-flash</code> 后，尺寸菜单自动提供 Tsubaki.3 原生训练的 2K 分辨率：立绘最推荐
+                  推荐先用 <code className="font-mono text-xs">tsubaki-3-flash</code>（8 积分 · 10~20 秒极速出图）试构图与 LoRA 权重，满意后切到{" "}
+                  <code className="font-mono text-xs">tsubaki-3-pro</code>（18 积分 · 28 步旗舰精绘，支持在「高级设置」填写负向提示词）精修成图！两档均直出原生 2K 分辨率：立绘最推荐
                   <strong> 2K 竖图（1152x1744 · 2:3）</strong>，横幅插画推荐 <strong>2K 横图（1744x1152 · 3:2）</strong>，头像推荐
-                  <strong> 2K 方图（1408x1408 · 1:1）</strong>。该模型无需填写负向提示词，界面已自动为您精简所有无效参数。
+                  <strong> 2K 方图（1408x1408 · 1:1）</strong>。
                 </p>
               </div>
 

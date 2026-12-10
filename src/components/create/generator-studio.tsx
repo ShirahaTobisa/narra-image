@@ -30,7 +30,7 @@ import { Alert } from "@/components/ui/alert";
 import { imageDownloadFilename, saveLink } from "@/components/works/download-image";
 import { imageDownloadTimestamp } from "@/lib/image-download";
 import { GENERATION_UPLOAD_MAX_BYTES, GENERATION_UPLOAD_TOO_LARGE } from "@/lib/generation/limits";
-import { constrainImageModelParameters, filterChannelsByKind, getDedicatedModelLimits, isVideoModel } from "@/lib/generation/model-limits";
+import { constrainImageModelParameters, filterChannelsByKind, getDedicatedModelLimits, isPixaiFlashModel, isVideoModel } from "@/lib/generation/model-limits";
 
 import { useCanvasDocuments } from "./hooks/use-canvas-documents";
 import { useCanvasEditor } from "./hooks/use-canvas-editor";
@@ -796,15 +796,15 @@ function StudioWorkspace({
                 const formData = new FormData();
                 formData.append("generationType", "image_to_image");
                 formData.append("model", snapshot.model);
-                const pixaiFlash = Boolean(getDedicatedModelLimits(snapshot.model)?.sizes);
-                formData.append("moderation", pixaiFlash ? "auto" : snapshot.moderation);
-                if (!pixaiFlash && snapshot.outputFormat !== "png") {
+                const pixai = Boolean(getDedicatedModelLimits(snapshot.model)?.sizes);
+                formData.append("moderation", pixai ? "auto" : snapshot.moderation);
+                if (!pixai && snapshot.outputFormat !== "png") {
                   formData.append("outputCompression", String(snapshot.outputCompression));
                 }
-                formData.append("outputFormat", pixaiFlash ? "png" : snapshot.outputFormat);
+                formData.append("outputFormat", pixai ? "png" : snapshot.outputFormat);
                 formData.append("prompt", snapshot.prompt);
                 formData.append("providerMode", snapshot.providerMode);
-                formData.append("quality", pixaiFlash ? "auto" : snapshot.quality);
+                formData.append("quality", pixai ? "auto" : snapshot.quality);
                 formData.append("size", snapshot.size);
                 if (snapshot.providerMode === "built_in" && snapshot.selectedChannelId) {
                   formData.append("channelId", snapshot.selectedChannelId);
@@ -850,7 +850,7 @@ function StudioWorkspace({
                 generationType: "text_to_image",
                 moderation: getDedicatedModelLimits(snapshot.model)?.sizes ? "auto" : snapshot.moderation,
                 model: snapshot.model,
-                negativePrompt: getDedicatedModelLimits(snapshot.model)?.sizes ? null : (snapshot.negativePrompt || null),
+                negativePrompt: isPixaiFlashModel(snapshot.model) ? null : (snapshot.negativePrompt || null),
                 outputCompression: getDedicatedModelLimits(snapshot.model)?.sizes || snapshot.outputFormat === "png" ? null : snapshot.outputCompression,
                 outputFormat: getDedicatedModelLimits(snapshot.model)?.sizes ? "png" : snapshot.outputFormat,
                 prompt: snapshot.prompt,

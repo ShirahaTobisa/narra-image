@@ -4,6 +4,7 @@
   "models": [
     { "model": "seedream-5-5", "kind": "image", "resolution": "1K", "maxReferenceImages": 1, "maxOutputs": 1, "formats": ["png", "jpeg"] },
     { "model": "h3", "kind": "video", "maxReferenceImages": 1, "maxOutputs": 1, "durations": [4, 6, 8], "maxEdge": 1440 },
-    { "model": "tsubaki-3-flash", "kind": "image", "maxReferenceImages": 4, "maxOutputs": 4, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "dailyQuota": { "limit": 200, "perUser": 10 }, "credits": { "perOutput": 8, "perReference": 2 } }
+    { "model": "tsubaki-3-flash", "kind": "image", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "dailyQuota": { "limit": 110, "perUser": 8 }, "credits": { "perOutput": 8, "perReference": 2 } },
+    { "model": "tsubaki-3-pro", "kind": "image", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "dailyQuota": { "limit": 65, "perUser": 3 }, "credits": { "perOutput": 18, "perReference": 4 } }
   ]
 }

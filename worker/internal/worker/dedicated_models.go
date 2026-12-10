@@ -13,7 +13,13 @@ import (
 
 const seedreamModel = "seedream-5-5"
 const h3Model = "h3"
-const pixaiModel = "tsubaki-3-flash"
+const pixaiFlashModel = "tsubaki-3-flash"
+const pixaiProModel = "tsubaki-3-pro"
+
+func isPixaiModel(model string) bool {
+	model = strings.TrimSpace(model)
+	return model == pixaiFlashModel || model == pixaiProModel
+}
 
 type DedicatedModelLimits struct {
 	Model              string   `json:"model"`
@@ -29,7 +35,7 @@ type DedicatedModelLimits struct {
 
 func isDedicatedModel(model string) bool {
 	model = strings.TrimSpace(model)
-	return model == seedreamModel || model == h3Model || model == pixaiModel
+	return model == seedreamModel || model == h3Model || isPixaiModel(model)
 }
 
 func dedicatedModelLimits(model string) (DedicatedModelLimits, error) {
@@ -63,7 +69,7 @@ func validateDedicatedProvider(model string, provider ProviderConfig) error {
 		case h3Model:
 			valid = strings.EqualFold(parsed.Hostname(), "h3.coolhs.com") &&
 				(path == "" || path == "/v1" || path == "/api/v1")
-		case pixaiModel:
+		case pixaiFlashModel, pixaiProModel:
 			valid = strings.EqualFold(parsed.Hostname(), "pix.mornye.uk") && path == "/v1"
 		default:
 			valid = false
@@ -86,10 +92,10 @@ func validateDedicatedJob(job GenerationJob) error {
 	invalid := func(message string) error {
 		return ContractFailure{Code: errorProviderRequestInvalid, Message: message}
 	}
-	if job.Model == pixaiModel {
+	if isPixaiModel(job.Model) {
 		if job.Count < 1 || job.Count > limits.MaxOutputs || len(job.SourceImageURLs) > limits.MaxReferenceImages ||
 			(job.GenerationType == "IMAGE_TO_IMAGE" && job.Count != 1) {
-			return invalid("PixAI 文生图支持 1 到 4 张，图生图支持 1 张，最多使用 4 张参考图")
+			return invalid("PixAI 每次仅支持生成 1 张图片，最多使用 4 张参考图")
 		}
 	} else if job.Count != limits.MaxOutputs || len(job.SourceImageURLs) > limits.MaxReferenceImages {
 		return invalid("该模型每次仅生成一个结果，最多使用一张参考图")
@@ -102,7 +108,7 @@ func validateDedicatedJob(job GenerationJob) error {
 		return invalid("带参考图时请选择图生图或图生视频")
 	}
 	if limits.Kind == "image" {
-		if job.Model == pixaiModel {
+		if isPixaiModel(job.Model) {
 			if !isImageGeneration(job) || !slices.Contains(limits.Formats, outputFormat(job)) {
 				return invalid("PixAI 仅支持生成 PNG 图片")
 			}

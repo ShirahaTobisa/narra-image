@@ -702,7 +702,8 @@ export function ChannelManager({ initialChannels }: ChannelManagerProps) {
         }
       >
         <details className="mb-4 rounded-xl border border-[var(--line)] bg-[#faf7f1] px-4 py-3 text-xs leading-6 text-[var(--ink-soft)]">
-          <summary className="cursor-pointer font-semibold text-[var(--ink)]">Seedream 5.5 / H3 配置说明</summary>
+          <summary className="cursor-pointer font-semibold text-[var(--ink)]">PixAI / Seedream 5.5 / H3 配置说明</summary>
+          <p>PixAI：Base URL 填 https://pix.mornye.uk/v1，默认模型填 tsubaki-3-flash，模型列表填 tsubaki-3-flash, tsubaki-3-pro，API Key 填网关分配的公益密钥。两个模型均固定单次 1 张、原生 2K 直出。</p>
           <p>Seedream 5.5：Base URL 填 https://api.apimart.ai/v1，默认模型填 seedream-5-5，API Key 填 APImart 密钥。固定 1K，最多 1 张参考图，每次生成 1 张。</p>
           <p>H3：Base URL 填 https://h3.coolhs.com/api/v1，默认模型填 h3，API Key 填 H3 卡密。支持 4 / 6 / 8 秒，最多 1 张参考图，视频可用 3 天。</p>
           <p>专用模型可以手动填写，无需拉取模型目录。保存真实密钥、设置积分后再启用；视频入口还需开启站点的视频功能。</p>

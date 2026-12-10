@@ -1,7 +1,7 @@
 import "server-only";
 
 import { GenerationContractError } from "@/lib/generation/contracts";
-import { getDedicatedModelLimits, normalizePixaiImageSize } from "@/lib/generation/model-limits";
+import { getDedicatedModelLimits, isPixaiModel, normalizePixaiImageSize } from "@/lib/generation/model-limits";
 import { calculateImageSize, parseImageSize, type GenerationSizeToken } from "@/lib/generation/sizes";
 
 /** Validate the model/vendor binding; content-policy exemptions remain explicit. */
@@ -13,7 +13,7 @@ export function usesDedicatedProvider(channel: { baseUrl: string }, model: strin
   const supported = secure && (
     model === "seedream-5-5" && url.hostname === "api.apimart.ai" && path === "/v1"
     || model === "h3" && url.hostname === "h3.coolhs.com" && ["", "/v1", "/api/v1"].includes(path)
-    || model === "tsubaki-3-flash" && url.hostname === "pix.mornye.uk" && path === "/v1"
+    || isPixaiModel(model) && url.hostname === "pix.mornye.uk" && path === "/v1"
   );
   if (!supported) throw new GenerationContractError("MODEL_NOT_SUPPORTED_BY_CHANNEL");
   return model === "seedream-5-5" || model === "h3";
