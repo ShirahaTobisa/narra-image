@@ -74,7 +74,7 @@ function DefaultMobileNav({
   const displayName = currentUser?.nickname || (currentUser ? currentUser.id.slice(0, 8) : "");
 
   return (
-    <div className="lg:hidden flex items-center shrink-0">
+    <div className="min-[1440px]:hidden flex items-center shrink-0">
       {/* Hamburger Trigger Button */}
       <button
         onClick={() => setOpen(true)}

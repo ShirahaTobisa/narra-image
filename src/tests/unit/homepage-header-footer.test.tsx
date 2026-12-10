@@ -110,7 +110,7 @@ describe("homepage header variant and account behavior", () => {
     expect(container.querySelector("[data-header-variant]")).toHaveAttribute("data-header-variant", "default");
     expect(container.querySelector("header")).toHaveClass("max-w-[104rem]");
     expect(container.querySelector('[data-home-nav-portal]')).toBeNull();
-    expect(screen.getByRole("button", { name: "打开导航菜单" }).parentElement).toHaveClass("lg:hidden");
+    expect(screen.getByRole("button", { name: "打开导航菜单" }).parentElement).toHaveClass("min-[1440px]:hidden");
   });
 
   it("portals the home dialog outside ancestors, traps keyboard focus and returns focus/scroll on Escape", async () => {

@@ -137,6 +137,31 @@ describe("chat pane DOM lifetime", () => {
     expect(remove).toHaveBeenCalledWith("resize", listener);
   });
 
+  it("offers a jump to the bottom only while the reader is away from it", () => {
+    render(<ChatPane {...paneProps()} />);
+    const element = streamElement();
+    const scroll = vi.fn();
+    Object.defineProperties(element, {
+      scrollHeight: { configurable: true, value: 1000 },
+      clientHeight: { configurable: true, value: 100 },
+      scrollTo: { configurable: true, value: scroll },
+    });
+    const jump = () => screen.queryByRole("button", { name: "回到底部" });
+    expect(jump()).toBeNull();
+    element.scrollTop = 100;
+    fireEvent.scroll(element);
+    expect(jump()).toHaveStyle({ bottom: "192px" });
+    fireEvent.click(jump()!);
+    expect(scroll).toHaveBeenCalledWith({ top: 1000, behavior: "smooth" });
+    element.scrollTop = 850;
+    fireEvent.scroll(element);
+    expect(jump()).toBeNull();
+    // 停在底部时图片加载把内容撑高，不会有 scroll 事件
+    Object.defineProperty(element, "scrollHeight", { configurable: true, value: 1500 });
+    fireEvent.load(element);
+    expect(jump()).not.toBeNull();
+  });
+
   it("omits the viewer edit action when the caller supplies no writable target", () => {
     const download = vi.fn();
     const edit = vi.fn();
