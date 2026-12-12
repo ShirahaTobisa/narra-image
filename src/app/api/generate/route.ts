@@ -169,7 +169,6 @@ export async function POST(request: Request) {
     if (!moderation.allowed) {
       return rejectPreparationResponse(jsonError(moderation.message, 400));
     }
-    if (builtInProvider) await assertModelDailyQuotaAvailable(user.id, body.model);
     const env = getEnv();
 
     const builtInCreditCost = resolveCreditCost({
@@ -187,6 +186,7 @@ export async function POST(request: Request) {
       referenceCount: fileSourceImages.length + referenceUrls.length,
       providerMode: body.providerMode,
     });
+    if (builtInProvider) await assertModelDailyQuotaAvailable(user.id, body.model, cost);
 
     if (
       body.providerMode === "built_in" &&

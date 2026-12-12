@@ -100,16 +100,30 @@ export default async function GuidePage() {
                   </tr>
                   <tr>
                     <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">tsubaki-3-flash</td>
-                    <td className="py-3.5 pr-4">8 步极速二次元试稿，原生 2K 直出，支持 PixAI LoRA 挂载（无需负向词）</td>
+                    <td className="py-3.5 pr-4">8 步极速二次元试稿，原生 2K 直出，支持 Tsubaki.3 LoRA 挂载（无需负向词）</td>
                     <td className="py-3.5 pr-4">每张 8 积分（每张参考图 +2）</td>
-                    <td className="py-3.5 pr-4">全站 110 次 / 每人 8 次</td>
+                    <td className="py-3.5 pr-4">PixAI 共享池：全站 4500 积分 / 每人 90 积分</td>
                     <td className="py-3.5">单次 1 张（图生图最多 4 张参考图）</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">wai-illustrious</td>
+                    <td className="py-3.5 pr-4">WAI Illustrious SDXL 二次元同人底座，兼容海量 SDXL LoRA + 负向词</td>
+                    <td className="py-3.5 pr-4">每张 10 积分（每张参考图 +2）</td>
+                    <td className="py-3.5 pr-4">PixAI 共享池：全站 4500 积分 / 每人 90 积分</td>
+                    <td className="py-3.5">单次 1 张（SDXL 1MP 黄金画幅）</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">tsubaki-3-pro</td>
                     <td className="py-3.5 pr-4">28 步旗舰精绘二次元立绘 / CG，原生 2K 直出，支持 LoRA + 负向提示词</td>
                     <td className="py-3.5 pr-4">每张 18 积分（每张参考图 +4）</td>
-                    <td className="py-3.5 pr-4">全站 65 次 / 每人 3 次</td>
+                    <td className="py-3.5 pr-4">PixAI 共享池：全站 4500 积分 / 每人 90 积分</td>
+                    <td className="py-3.5">单次 1 张（图生图最多 4 张参考图）</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-mono font-semibold text-[var(--accent)]">tsubaki-3-ultra</td>
+                    <td className="py-3.5 pr-4">50 步超清终极精修，细节密度拉满，原生 2K 直出，支持 LoRA + 负向提示词</td>
+                    <td className="py-3.5 pr-4">每张 28 积分（每张参考图 +5）</td>
+                    <td className="py-3.5 pr-4">PixAI 共享池：全站 4500 积分 / 每人 90 积分</td>
                     <td className="py-3.5">单次 1 张（图生图最多 4 张参考图）</td>
                   </tr>
                   <tr>
@@ -136,18 +150,19 @@ export default async function GuidePage() {
             <div className="flex items-center gap-2 text-[var(--accent)]">
               <Palette className="size-5" />
               <h2 className="font-serif text-xl font-bold text-[var(--ink)] sm:text-2xl">
-                三、PixAI <code className="font-mono text-lg text-[var(--accent)]">tsubaki-3-flash / pro</code> 二次元原生 2K 与 LoRA 玩法
+                三、PixAI <code className="font-mono text-lg text-[var(--accent)]">Tsubaki.3（Flash / Pro / Ultra）&amp; WAI Illustrious</code> 共享积分池与 LoRA 玩法
               </h2>
             </div>
 
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--ink-soft)]">
               <div>
-                <h3 className="font-semibold text-[var(--ink)]">1. 高低双档搭配 + 原生 2K 黄金画幅（每次固定 1 张）</h3>
+                <h3 className="font-semibold text-[var(--ink)]">1. 全系列共享每日总积分池（不单独卡单模型次数）</h3>
                 <p className="mt-1">
-                  推荐先用 <code className="font-mono text-xs">tsubaki-3-flash</code>（8 积分 · 10~20 秒极速出图）试构图与 LoRA 权重，满意后切到{" "}
-                  <code className="font-mono text-xs">tsubaki-3-pro</code>（18 积分 · 28 步旗舰精绘，支持在「高级设置」填写负向提示词）精修成图！两档均直出原生 2K 分辨率：立绘最推荐
-                  <strong> 2K 竖图（1152x1744 · 2:3）</strong>，横幅插画推荐 <strong>2K 横图（1744x1152 · 3:2）</strong>，头像推荐
-                  <strong> 2K 方图（1408x1408 · 1:1）</strong>。
+                  PixAI 四款模型共享每日公益积分池（全站每天 <strong>4500 积分</strong>、每人每天 <strong>90 积分</strong>，自由按需分配）：推荐先用{" "}
+                  <code className="font-mono text-xs">tsubaki-3-flash</code>（8 积分）极速试构图，想玩海量 SDXL 同人角色/画师 LoRA 选{" "}
+                  <code className="font-mono text-xs">wai-illustrious</code>（10 积分 · 推荐 832x1216 竖图），追求原生 2K 精绘选{" "}
+                  <code className="font-mono text-xs">tsubaki-3-pro</code>（18 积分 · 28 步）或顶配{" "}
+                  <code className="font-mono text-xs">tsubaki-3-ultra</code>（28 积分 · 50 步精修）！切换模型时，站内「一键画风」与「搜 PixAI LoRA 库」会自动匹配对应底座（MMDIT26B / SDXL）。
                 </p>
               </div>
 

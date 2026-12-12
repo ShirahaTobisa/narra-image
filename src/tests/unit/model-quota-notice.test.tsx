@@ -9,13 +9,15 @@ beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async () => response("h3"))); })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("dedicated model daily quota notice", () => {
-  it("shows PixAI quota and preserves all supported sizes", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ data: { models: [{ model: "tsubaki-3-flash", limit: 110, perUser: 8, remaining: 102, userRemaining: 6, userUsed: true }] } })));
+  it("shows shared PixAI credit pool quota and preserves all supported Tsubaki.3 & WAI sizes", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ data: { models: [{ model: "tsubaki-3-flash", unit: "credit", poolKey: "pixai", limit: 4500, perUser: 90, remaining: 4210, userRemaining: 62, userUsed: true }] } })));
     render(<ModelQuotaNotice model="tsubaki-3-flash" />);
-    expect(screen.getByText(/全站每天 110 次，每个账号每天 8 次/)).toBeInTheDocument();
-    expect(await screen.findByText("全站今日剩余 102 / 110 次 · 你今日剩余 6 次")).toBeInTheDocument();
+    expect(screen.getByText(/全站每天上限 4500 积分，每个账号每天上限 90 积分/)).toBeInTheDocument();
+    expect(await screen.findByText("PixAI 全站今日剩余 4210 / 4500 积分 · 你今日剩余 62 / 90 积分")).toBeInTheDocument();
     expect(getImageSizeOptions("tsubaki-3-flash", "1152x1744").map((option) => option.value)).toEqual(["auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"]);
     expect(getImageSizeOptions("tsubaki-3-pro", "1152x1744").map((option) => option.value)).toEqual(["auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"]);
+    expect(getImageSizeOptions("tsubaki-3-ultra", "1152x1744").map((option) => option.value)).toEqual(["auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"]);
+    expect(getImageSizeOptions("wai-illustrious", "832x1216").map((option) => option.value)).toEqual(["auto", "832x1216", "1216x832", "1024x1024", "768x1344", "1344x768"]);
   });
 
   it("does not fetch or show dedicated limits for GPT", () => {

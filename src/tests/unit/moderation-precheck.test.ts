@@ -44,6 +44,12 @@ describe("预审 precheckGeneration", () => {
 
     vi.mocked(global.fetch).mockResolvedValue(answer(0.49) as Response);
     await expect(precheckGeneration("a school girl", [], 0.5)).resolves.toEqual({ refuse: false });
+
+    vi.mocked(global.fetch).mockClear().mockResolvedValue(answer(0.7) as Response);
+    await expect(precheckGeneration("a cat", [], 0.5, true)).resolves.toMatchObject({ refuse: true, score: 0.7 });
+    const { questions } = sentBody();
+    expect(Object.keys(questions)).toEqual(["verdict"]);
+    expect(questions.verdict.instructions).toContain("未成年");
   });
 
   it("图生图把参考图缩小成 JPEG 一起送，最多 4 张", async () => {

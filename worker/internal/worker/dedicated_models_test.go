@@ -14,7 +14,7 @@ import (
 )
 
 func TestDedicatedModelRoutingAndLimits(t *testing.T) {
-	for _, model := range []string{seedreamModel, h3Model, pixaiFlashModel, pixaiProModel} {
+	for _, model := range []string{seedreamModel, h3Model, pixaiFlashModel, pixaiProModel, pixaiUltraModel, pixaiWaiModel} {
 		if providerSupportsModel("gpt-image-2", model, []string{"*"}) {
 			t.Fatalf("wildcard accepted %s", model)
 		}
@@ -37,8 +37,12 @@ func TestDedicatedModelRoutingAndLimits(t *testing.T) {
 		{h3Model, "https://h3.coolhs.com/v1", true},
 		{pixaiFlashModel, "https://pix.mornye.uk/v1", true},
 		{pixaiProModel, "https://pix.mornye.uk/v1", true},
+		{pixaiUltraModel, "https://pix.mornye.uk/v1", true},
+		{pixaiWaiModel, "https://pix.mornye.uk/v1", true},
 		{pixaiFlashModel, "http://pix.mornye.uk/v1", false},
 		{pixaiProModel, "http://pix.mornye.uk/v1", false},
+		{pixaiUltraModel, "http://pix.mornye.uk/v1", false},
+		{pixaiWaiModel, "http://pix.mornye.uk/v1", false},
 		{pixaiFlashModel, "https://key@pix.mornye.uk/v1", false},
 		{pixaiFlashModel, "https://pix.mornye.uk/v1?x=1", false},
 		{pixaiFlashModel, "https://pix.mornye.uk.evil.test/v1", false},
@@ -97,7 +101,7 @@ func TestDedicatedModelRoutingAndLimits(t *testing.T) {
 }
 
 func TestPixAILimitsAndLegacySizes(t *testing.T) {
-	for _, model := range []string{pixaiFlashModel, pixaiProModel} {
+	for _, model := range []string{pixaiFlashModel, pixaiProModel, pixaiUltraModel} {
 		job := GenerationJob{Model: model, Count: 1, GenerationType: "TEXT_TO_IMAGE", Size: "auto", OutputFormat: "png"}
 		for _, size := range []string{"", "auto", "1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056", "1024x1024", "832x1216", "1216x832", "512x768", "672x992", "672x1008", "1008x672", "1024x1536", "1024x1792", "1536x1024", "1792x1024"} {
 			job.Size = size
@@ -134,8 +138,11 @@ func TestPixAILimitsAndLegacySizes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if pixaiRequestSize("1024x1792") != "1152x1744" || pixaiRequestSize("1792x1024") != "1744x1152" || pixaiRequestSize("1024x1024") != "1408x1408" || pixaiRequestSize("672x1008") != "1152x1744" {
-		t.Fatal("legacy size mapping failed")
+	if pixaiRequestSize(pixaiFlashModel, "1024x1792") != "1152x1744" || pixaiRequestSize(pixaiProModel, "1792x1024") != "1744x1152" || pixaiRequestSize(pixaiUltraModel, "1024x1024") != "1408x1408" || pixaiRequestSize(pixaiFlashModel, "672x1008") != "1152x1744" {
+		t.Fatal("legacy 2K size mapping failed")
+	}
+	if pixaiRequestSize(pixaiWaiModel, "1024x1792") != "832x1216" || pixaiRequestSize(pixaiWaiModel, "1152x1744") != "832x1216" || pixaiRequestSize(pixaiWaiModel, "1744x1152") != "1216x832" || pixaiRequestSize(pixaiWaiModel, "1408x1408") != "1024x1024" {
+		t.Fatal("SDXL size mapping failed")
 	}
 }
 
@@ -150,7 +157,11 @@ func TestPixAIProtocolAndQuotaFailure(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Fatal(err)
 			}
-			if body["n"] != float64(1) || body["size"] != "1152x1744" || body["seed"] != float64(42) {
+			expectedSize := "1152x1744"
+			if body["model"] == pixaiWaiModel {
+				expectedSize = "832x1216"
+			}
+			if body["n"] != float64(1) || body["size"] != expectedSize || body["seed"] != float64(42) {
 				t.Errorf("unexpected request: %#v", body)
 			}
 			for _, forbidden := range []string{"quality", "output_format", "output_compression", "moderation", "safety_identifier"} {
@@ -162,9 +173,9 @@ func TestPixAIProtocolAndQuotaFailure(t *testing.T) {
 				if _, exists := body["negative_prompt"]; exists {
 					t.Errorf("flash must omit negative_prompt: %#v", body)
 				}
-			} else if body["model"] == pixaiProModel {
+			} else if body["model"] == pixaiProModel || body["model"] == pixaiUltraModel || body["model"] == pixaiWaiModel {
 				if body["negative_prompt"] != "bad" {
-					t.Errorf("pro must forward negative_prompt, got: %#v", body)
+					t.Errorf("%v must forward negative_prompt, got: %#v", body["model"], body)
 				}
 			} else {
 				t.Errorf("unexpected model: %v", body["model"])
@@ -188,7 +199,7 @@ func TestPixAIProtocolAndQuotaFailure(t *testing.T) {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
 	})
-	for _, model := range []string{pixaiFlashModel, pixaiProModel} {
+	for _, model := range []string{pixaiFlashModel, pixaiProModel, pixaiUltraModel, pixaiWaiModel} {
 		provider := ProviderConfig{Model: model, BaseURL: "https://pix.mornye.uk/v1", AllowPrivateNetwork: true}
 		job := GenerationJob{
 			Model: model, Count: 1, GenerationType: "TEXT_TO_IMAGE", Size: "1024x1792",

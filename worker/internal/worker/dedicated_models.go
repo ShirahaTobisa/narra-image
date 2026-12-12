@@ -15,10 +15,16 @@ const seedreamModel = "seedream-5-5"
 const h3Model = "h3"
 const pixaiFlashModel = "tsubaki-3-flash"
 const pixaiProModel = "tsubaki-3-pro"
+const pixaiUltraModel = "tsubaki-3-ultra"
+const pixaiWaiModel = "wai-illustrious"
 
 func isPixaiModel(model string) bool {
 	model = strings.TrimSpace(model)
-	return model == pixaiFlashModel || model == pixaiProModel
+	return model == pixaiFlashModel || model == pixaiProModel || model == pixaiUltraModel || model == pixaiWaiModel
+}
+
+func isPixaiSdxlModel(model string) bool {
+	return strings.TrimSpace(model) == pixaiWaiModel
 }
 
 type DedicatedModelLimits struct {
@@ -69,7 +75,7 @@ func validateDedicatedProvider(model string, provider ProviderConfig) error {
 		case h3Model:
 			valid = strings.EqualFold(parsed.Hostname(), "h3.coolhs.com") &&
 				(path == "" || path == "/v1" || path == "/api/v1")
-		case pixaiFlashModel, pixaiProModel:
+		case pixaiFlashModel, pixaiProModel, pixaiUltraModel, pixaiWaiModel:
 			valid = strings.EqualFold(parsed.Hostname(), "pix.mornye.uk") && path == "/v1"
 		default:
 			valid = false
@@ -112,7 +118,7 @@ func validateDedicatedJob(job GenerationJob) error {
 			if !isImageGeneration(job) || !slices.Contains(limits.Formats, outputFormat(job)) {
 				return invalid("PixAI 仅支持生成 PNG 图片")
 			}
-			size := pixaiRequestSize(job.Size)
+			size := pixaiRequestSize(job.Model, job.Size)
 			if size != "auto" && size != "" && !slices.Contains(limits.Sizes, size) {
 				return invalid("PixAI 不支持该图片尺寸")
 			}
@@ -133,7 +139,23 @@ func validateDedicatedJob(job GenerationJob) error {
 	return nil
 }
 
-func pixaiRequestSize(size string) string {
+func pixaiRequestSize(model, size string) string {
+	if isPixaiSdxlModel(model) {
+		switch size {
+		case "1408x1408", "2048x2048":
+			return "1024x1024"
+		case "512x768", "672x992", "672x1008", "1024x1360", "1024x1536", "1024x1792", "1152x1744", "1232x1632":
+			return "832x1216"
+		case "992x672", "1008x672", "1360x1024", "1536x1024", "1632x1232", "1744x1152", "1792x1024":
+			return "1216x832"
+		case "1024x1824", "1056x1888", "1152x2048":
+			return "768x1344"
+		case "1824x1024", "1888x1056", "2048x1152":
+			return "1344x768"
+		default:
+			return size
+		}
+	}
 	switch size {
 	case "1024x1024", "2048x2048":
 		return "1408x1408"
@@ -145,9 +167,9 @@ func pixaiRequestSize(size string) string {
 		return "1232x1632"
 	case "1360x1024":
 		return "1632x1232"
-	case "1024x1824", "1152x2048":
+	case "768x1344", "1024x1824", "1152x2048":
 		return "1056x1888"
-	case "1824x1024", "2048x1152":
+	case "1344x768", "1824x1024", "2048x1152":
 		return "1888x1056"
 	default:
 		return size

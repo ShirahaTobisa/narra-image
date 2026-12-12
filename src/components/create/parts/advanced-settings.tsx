@@ -8,7 +8,7 @@ import { useId } from "react";
 import { SecretInput } from "@/components/ui/secret-input";
 import { imageSizeLimits } from "@/lib/generation/sizes";
 import { describeModelPricing } from "@/lib/credits";
-import { getDedicatedModelLimits, isPixaiFlashModel } from "@/lib/generation/model-limits";
+import { getDedicatedModelLimits, isPixaiFlashModel, isPixaiSdxlModel } from "@/lib/generation/model-limits";
 import type {
   GenerationModeration,
   GenerationOutputFormat,
@@ -107,6 +107,7 @@ export function AdvancedSettings({
   const modelLimits = getDedicatedModelLimits(activeModel);
   const isPixai = Boolean(modelLimits?.sizes);
   const isPixaiFlash = isPixaiFlashModel(activeModel);
+  const isPixaiSdxl = isPixaiSdxlModel(activeModel);
   const pricing = providerMode === "built_in" ? describeModelPricing(model) : "";
 
   return (
@@ -405,7 +406,7 @@ export function AdvancedSettings({
             </div>
           </div>
           <p className="mt-5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
-            {isPixai ? `原生 2K 直出，每次生成 1 张；文生图提示词支持 <lora:ID:权重> 写法${!isPixaiFlash ? "（Pro 28 步精绘支持负向提示词）" : ""}${pricing && `；${pricing}`}。` : modelLimits?.resolution === "1K" ? "固定 1K，最多使用 1 张参考图，每次生成 1 张。" : "2K/4K 属于高分辨率请求，真实生效情况由当前渠道和模型决定；超大尺寸会更慢，失败时可切回 1K 或自动。"}
+            {isPixai ? `${isPixaiSdxl ? "WAI Illustrious SDXL 二次元底座，兼容海量 SDXL LoRA" : "原生 2K 直出"}，每次生成 1 张；文生图提示词支持 <lora:ID:权重> 写法${!isPixaiFlash ? "（支持负向提示词）" : ""}${pricing && `；${pricing}`}。` : modelLimits?.resolution === "1K" ? "固定 1K，最多使用 1 张参考图，每次生成 1 张。" : "2K/4K 属于高分辨率请求，真实生效情况由当前渠道和模型决定；超大尺寸会更慢，失败时可切回 1K 或自动。"}
           </p>
 
           {/* 移动端：渠道/模型选择（桌面端在 Composer 底部栏，故只在 md 以下显示） */}

@@ -245,6 +245,59 @@ describe("PixAI client CORS LoRA helpers & UI bar", () => {
     });
   });
 
+  it("switches presets and market baseType to SDXL_MODEL when model=wai-illustrious", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      expect(url).toContain("loraBaseModelTypes=SDXL_MODEL");
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "1865168790860785509",
+              title: "Yume335 Illustrious Style",
+              category: "style",
+              likedCount: 7200,
+              refCount: 90000,
+              loraBaseModelTypes: ["SDXL_MODEL"],
+              latestAvailableVersionId: "1865175337508422524",
+              latestAvailableVersion: {
+                id: "1865175337508422524",
+                name: "v1.0",
+                loraBaseModelType: "SDXL_MODEL",
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+
+    function WaiHarness() {
+      const [prompt, setPrompt] = useState("1girl, solo");
+      return (
+        <div>
+          <PixaiLoraBar
+            model="wai-illustrious"
+            prompt={prompt}
+            onChangePrompt={setPrompt}
+            hasReferenceImages={false}
+            isPending={false}
+          />
+          <output data-testid="wai-output">{prompt}</output>
+        </div>
+      );
+    }
+
+    render(<WaiHarness />);
+    expect(screen.getByText("梦幻精绘同人")).toBeTruthy();
+    fireEvent.click(screen.getByText("梦幻精绘同人"));
+    expect(screen.getByTestId("wai-output").textContent).toContain("<lora:1865175337508422524:0.65>");
+
+    fireEvent.click(screen.getByRole("button", { name: /搜 PixAI LoRA 库/ }));
+    await waitFor(() => expect(screen.getByText("Yume335 Illustrious Style")).toBeTruthy());
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
   it("provides curated builtin PixAI prompts with recommendedModel=tsubaki-3-flash and native 2K sizes", () => {
     expect(PIXAI_BUILTIN_PROMPTS.length).toBeGreaterThanOrEqual(6);
     for (const item of PIXAI_BUILTIN_PROMPTS) {

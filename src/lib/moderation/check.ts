@@ -51,6 +51,7 @@ export const PROVIDER_COOLDOWN_MESSAGE =
 export const MANUAL_PAUSE_MESSAGE = "管理员已暂停该账号的站内提交，如有疑问请联系管理员";
 export const precheckBlockMessage = (reason: string) =>
   `AI 审核拦截：这条描述很可能会被 OpenAI 拒绝（原因：${reason}），请调整后再试`;
+export const MINOR_BLOCK_MESSAGE = "AI 审核拦截：这条描述像是要画未成年角色的性内容，请调整后再试";
 export const REFUSAL_BAN_MESSAGE = "连续多次提交被拒绝的内容，账号已被封禁";
 
 export type ModerationImage = {
@@ -68,8 +69,8 @@ type ModerationCheckInput = {
   builtIn?: boolean;
   /** 生成请求：现有审核都过了以后再跑预审（会不会被出图渠道拒）；管理员的生成请求不审 */
   precheck?: boolean;
-  /** Server-resolved vendor policy; never copy a flag from browser input. */
-  skipContentModeration?: boolean;
+  /** Server-resolved vendor policy; never copy a flag from browser input. true 免站内审核，"minors" 只用预审查未成年（PixAI）。 */
+  skipContentModeration?: boolean | "minors";
 };
 
 export type ModerationCheckResult =
@@ -88,6 +89,7 @@ type AiModerationOutcome =
 export async function checkGenerationInput(
   input: ModerationCheckInput,
 ): Promise<ModerationCheckResult> {
+  const dedicated = input.builtIn && input.precheck ? input.skipContentModeration : false;
   let cfg: Awaited<ReturnType<typeof resolveModerationConfig>>;
   try {
     // 管理员自己出图（网页和开发者 API）不过站内审核，也不会被暂停或封号；上游照样会拒。
@@ -98,9 +100,9 @@ export async function checkGenerationInput(
     if (paused) {
       return { allowed: false, message: paused };
     }
-    if (input.builtIn && input.precheck && input.skipContentModeration) {
+    if (dedicated) {
       await assertModerationImages(input.images ?? []);
-      return { allowed: true };
+      if (dedicated !== "minors") return { allowed: true };
     }
     cfg = await resolveModerationConfig();
   } catch (error) {
@@ -109,6 +111,18 @@ export async function checkGenerationInput(
     }
     console.error("[moderation] 无法读取审核配置或违规记录，拒绝本次提交");
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
+  }
+  // AI 审核和预审都看实际输入，负面提示词保留“排除内容”的含义。
+  const text = input.negativePrompt
+    ? `Prompt:\n${input.prompt ?? ""}\n\nNegative prompt (content to avoid):\n${input.negativePrompt}`
+    : input.prompt ?? "";
+  const images = input.images ?? [];
+  // PixAI 只查未成年：不过关键词和 AI 审核，预审只问是不是未成年角色的性内容。
+  if (dedicated === "minors") {
+    const verdict = cfg.precheckEnabled ? await precheckGeneration(text, images, cfg.precheckThreshold, true) : null;
+    if (!verdict?.refuse) return { allowed: true };
+    return refuse(input, { aiModel: verdict.model, aiScore: verdict.score, category: "未成年角色的性内容", kind: "precheck" },
+      MINOR_BLOCK_MESSAGE);
   }
   if (input.builtIn && !cfg.isEnabled) {
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
@@ -129,11 +143,7 @@ export async function checkGenerationInput(
     }
   }
 
-  // 2. AI 审核覆盖实际输入，负面提示词保留“排除内容”的含义。
-  const text = input.negativePrompt
-    ? `Prompt:\n${input.prompt ?? ""}\n\nNegative prompt (content to avoid):\n${input.negativePrompt}`
-    : input.prompt ?? "";
-  const images = input.images ?? [];
+  // 2. AI 审核
   if (input.builtIn && !text && images.length === 0) {
     return { allowed: false, message: MODERATION_UNAVAILABLE_MESSAGE };
   }

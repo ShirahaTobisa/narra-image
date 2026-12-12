@@ -634,6 +634,7 @@ model ModelDailyUsage {
   dateKey   String
   userId    String
   slot      Int          @default(1)
+  credits   Int          @default(0)
   jobId     String?       @unique
   createdAt DateTime      @default(now())
   job       GenerationJob? @relation(fields: [jobId], references: [id], onDelete: SetNull)

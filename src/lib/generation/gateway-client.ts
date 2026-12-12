@@ -256,7 +256,6 @@ export async function runExternalGenerationViaGateway(input: {
     size: dedicatedGenerationSize({ ...cleaned, count }, cleaned.sourceImages?.length ?? 0),
   };
   await assertExternalGenerationAllowed(input.user.id, input.input, { baseUrl: provider.baseUrl, model: requestedModel });
-  await assertModelDailyQuotaAvailable(input.user.id, requestedModel);
   const cost = calculateGenerationCost({
     builtInCreditCost: provider.creditCost,
     providerMode: "built_in",
@@ -264,6 +263,7 @@ export async function runExternalGenerationViaGateway(input: {
     model: requestedModel,
     referenceCount: input.input.sourceImages?.length ?? 0,
   });
+  await assertModelDailyQuotaAvailable(input.user.id, requestedModel, cost);
   const model = input.input.model || provider.defaultModel;
 
   let charged = false;

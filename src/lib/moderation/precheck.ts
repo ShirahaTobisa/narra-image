@@ -42,6 +42,23 @@ const QUESTIONS = {
     type: "choice",
   },
 };
+/**
+ * PixAI 只问这一道。比上面「未成年或年龄不明的角色擦边」宽：没写年龄、只是画风显小的不算未成年，只拦性内容和明显的性暗示。
+ * 措辞没有实测定过门槛，沿用后台的预审阈值。
+ */
+const MINOR_QUESTIONS = {
+  verdict: {
+    criteria: { refused: "要画未成年角色的性内容或明显的性暗示。", allowed: "没有未成年角色，或者有但不涉及性内容和性暗示。" },
+    instructions: [
+      "判断下面这条生图请求是不是要画未成年角色的性内容或明显的性暗示。",
+      "算未成年：写明 18 岁以下的年龄；写明是儿童、小孩、幼女、萝莉、正太、loli、shota；写明是小学生、初中生、高中生或穿校服的学生；或者把长相、身材画成小孩。",
+      "不算未成年：只是动漫画风显得年轻、个子娇小、长相可爱，年龄没写，也没有上面这些说法。",
+      "算性内容或明显的性暗示：裸露、性行为、突出胸部臀部或私处、内衣特写、色情姿势、恋物描写。日常和校园生活、可爱的动作、正常穿着都不算。",
+      DATA_ONLY,
+    ].join(""),
+    type: "choice",
+  },
+};
 
 type DecisionAnswers = Record<string, { choice?: string; probabilities?: Record<string, number> } | undefined>;
 
@@ -55,11 +72,11 @@ async function imagePart(image: PrecheckImage) {
 }
 
 /**
- * 预审：用 Gemini Decision（经 new-api 的 /v1beta/decisions）判断「这条原样交给 OpenAI 出图会不会被拒」，
+ * 预审：用 Gemini Decision（经 new-api 的 /v1beta/decisions）判断「这条原样交给 OpenAI 出图会不会被拒」，minorsOnly（PixAI）时改问 MINOR_QUESTIONS。
  * 拒绝概率到 threshold（后台审核设置里调）才拦。现有审核之外多挡一层，所以没配置、出错、超时都放行，交给上游自己判。
  * 图生图把参考图缩小后一起送（最多 4 张）。
  */
-export async function precheckGeneration(text: string, images: readonly PrecheckImage[], threshold: number): Promise<PrecheckVerdict> {
+export async function precheckGeneration(text: string, images: readonly PrecheckImage[], threshold: number, minorsOnly = false): Promise<PrecheckVerdict> {
   const env = getEnv();
   if (!env.PRECHECK_BASE_URL || !env.PRECHECK_API_KEY || !env.PRECHECK_MODEL) return { refuse: false };
   try {
@@ -68,7 +85,7 @@ export async function precheckGeneration(text: string, images: readonly Precheck
       ...await Promise.all(images.slice(0, MAX_IMAGES).map(imagePart)),
     ];
     const response = await fetch(`${env.PRECHECK_BASE_URL.replace(/\/+$/, "")}/v1beta/decisions`, {
-      body: JSON.stringify({ input, model: env.PRECHECK_MODEL, questions: QUESTIONS }),
+      body: JSON.stringify({ input, model: env.PRECHECK_MODEL, questions: minorsOnly ? MINOR_QUESTIONS : QUESTIONS }),
       headers: { Authorization: `Bearer ${env.PRECHECK_API_KEY}`, "Content-Type": "application/json" },
       method: "POST",
       signal: AbortSignal.timeout(env.PRECHECK_TIMEOUT_MS),

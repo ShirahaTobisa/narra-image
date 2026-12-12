@@ -3,11 +3,11 @@
   "errors": {
     "MODEL_DAILY_QUOTA_EXHAUSTED": {
       "category": "quota", "retryable": false, "refundable": true,
-      "userMessage": "这个模型今天的全站名额已用完，请明天再来"
+      "userMessage": "该模型或渠道今日全站额度已用完，请日本时间零点后再来"
     },
     "MODEL_DAILY_QUOTA_USED": {
       "category": "quota", "retryable": false, "refundable": true,
-      "userMessage": "你今天已用完这个模型的个人名额，请明天再来"
+      "userMessage": "你今日在该模型或渠道的个人额度已用完，请日本时间零点后再来"
     },
     "PROVIDER_QUOTA_EXHAUSTED": {
       "category": "upstream_final", "retryable": false, "refundable": true,

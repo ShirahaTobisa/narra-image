@@ -4,8 +4,8 @@ import { GenerationContractError } from "@/lib/generation/contracts";
 import { getDedicatedModelLimits, isPixaiModel, normalizePixaiImageSize } from "@/lib/generation/model-limits";
 import { calculateImageSize, parseImageSize, type GenerationSizeToken } from "@/lib/generation/sizes";
 
-/** Validate the model/vendor binding; content-policy exemptions remain explicit. */
-export function usesDedicatedProvider(channel: { baseUrl: string }, model: string): boolean {
+/** Validate the model/vendor binding; Seedream and H3 skip site content moderation, PixAI only gets the minors precheck. */
+export function usesDedicatedProvider(channel: { baseUrl: string }, model: string): boolean | "minors" {
   if (!getDedicatedModelLimits(model)) return false;
   const url = new URL(channel.baseUrl);
   const path = url.pathname.replace(/\/+$/, "");
@@ -16,7 +16,7 @@ export function usesDedicatedProvider(channel: { baseUrl: string }, model: strin
     || isPixaiModel(model) && url.hostname === "pix.mornye.uk" && path === "/v1"
   );
   if (!supported) throw new GenerationContractError("MODEL_NOT_SUPPORTED_BY_CHANNEL");
-  return model === "seedream-5-5" || model === "h3";
+  return isPixaiModel(model) ? "minors" : true;
 }
 
 type DedicatedInput = {
@@ -41,7 +41,7 @@ export function dedicatedGenerationSize(input: DedicatedInput, referenceCount: n
   if (limits.kind === "image") {
     if (limits.sizes) {
       if (!limits.formats?.includes(input.outputFormat)) throw new Error("PixAI 仅支持 PNG 输出格式");
-      const size = normalizePixaiImageSize(input.size);
+      const size = normalizePixaiImageSize(input.size, input.model);
       if (size !== "auto" && !limits.sizes.includes(size)) throw new Error("请选择 PixAI 支持的图片尺寸");
       return size;
     }

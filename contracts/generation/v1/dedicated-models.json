@@ -1,10 +1,15 @@
 {
   "version": 1,
   "dailyQuota": { "limit": 10, "perUser": 1, "timeZone": "Asia/Tokyo" },
+  "sharedCreditPools": {
+    "pixai": { "limit": 4500, "perUser": 90, "unit": "credit", "timeZone": "Asia/Tokyo" }
+  },
   "models": [
     { "model": "seedream-5-5", "kind": "image", "resolution": "1K", "maxReferenceImages": 1, "maxOutputs": 1, "formats": ["png", "jpeg"] },
     { "model": "h3", "kind": "video", "maxReferenceImages": 1, "maxOutputs": 1, "durations": [4, 6, 8], "maxEdge": 1440 },
-    { "model": "tsubaki-3-flash", "kind": "image", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "dailyQuota": { "limit": 110, "perUser": 8 }, "credits": { "perOutput": 8, "perReference": 2 } },
-    { "model": "tsubaki-3-pro", "kind": "image", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "dailyQuota": { "limit": 65, "perUser": 3 }, "credits": { "perOutput": 18, "perReference": 4 } }
+    { "model": "tsubaki-3-flash", "kind": "image", "loraBaseType": "MMDIT26B_MODEL", "quotaPool": "pixai", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "credits": { "perOutput": 8, "perReference": 2 } },
+    { "model": "tsubaki-3-pro", "kind": "image", "loraBaseType": "MMDIT26B_MODEL", "quotaPool": "pixai", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "credits": { "perOutput": 18, "perReference": 4 } },
+    { "model": "tsubaki-3-ultra", "kind": "image", "loraBaseType": "MMDIT26B_MODEL", "quotaPool": "pixai", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["1152x1744", "1744x1152", "1408x1408", "1232x1632", "1632x1232", "1056x1888", "1888x1056"], "credits": { "perOutput": 28, "perReference": 5 } },
+    { "model": "wai-illustrious", "kind": "image", "loraBaseType": "SDXL_MODEL", "quotaPool": "pixai", "maxReferenceImages": 4, "maxOutputs": 1, "formats": ["png"], "sizes": ["832x1216", "1216x832", "1024x1024", "768x1344", "1344x768"], "credits": { "perOutput": 10, "perReference": 2 } }
   ]
 }

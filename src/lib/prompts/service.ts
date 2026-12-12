@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db";
+import { isPixaiModel } from "@/lib/generation/model-limits";
 import { getEnv } from "@/lib/env";
 import { normalizeProviderModels } from "@/lib/generation/contracts";
 import {
@@ -52,7 +53,7 @@ async function isPixaiChannelActive(): Promise<boolean> {
   });
   return activeChannels.some((channel) => {
     const models = normalizeProviderModels(channel.defaultModel, channel.models);
-    return models.includes("tsubaki-3-flash") || models.includes("tsubaki-3-pro");
+    return models.some((model) => isPixaiModel(model));
   });
 }
 

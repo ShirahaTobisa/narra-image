@@ -206,7 +206,6 @@ async function runAcceptedExternalGeneration({
     size: dedicatedGenerationSize({ ...cleaned, count }, cleaned.sourceImages?.length ?? 0),
   };
   await assertExternalGenerationAllowed(user.id, input, { baseUrl: builtInProvider.baseUrl, model: requestedModel });
-  await assertModelDailyQuotaAvailable(user.id, requestedModel);
   const cost = calculateGenerationCost({
     builtInCreditCost: builtInProvider.creditCost,
     providerMode: "built_in",
@@ -214,6 +213,7 @@ async function runAcceptedExternalGeneration({
     model: requestedModel,
     referenceCount: input.sourceImages?.length ?? 0,
   });
+  await assertModelDailyQuotaAvailable(user.id, requestedModel, cost);
   const sourceImages = input.sourceImages ?? [];
   const model = input.model || builtInProvider.defaultModel;
   const contractFields = generationContractWriteFields(

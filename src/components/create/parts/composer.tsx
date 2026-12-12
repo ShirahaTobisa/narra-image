@@ -299,6 +299,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
 
           {Boolean(getDedicatedModelLimits(activeModel)?.sizes) && (
             <PixaiLoraBar
+              model={activeModel}
               prompt={prompt}
               onChangePrompt={onChangePrompt}
               hasReferenceImages={generationType === "image_to_image" || referenceImages.length > 0}

@@ -33,6 +33,11 @@ const PIXAI_SIZE_LABELS: Readonly<Record<string, { label: string; detail: string
   "1632x1232": { label: "2K 微横", detail: "4:3 · 1632x1232" },
   "1056x1888": { label: "2K 竖屏", detail: "9:16 · 1056x1888" },
   "1888x1056": { label: "2K 宽屏", detail: "16:9 · 1888x1056" },
+  "832x1216": { label: "SDXL 竖图", detail: "2:3 · 832x1216" },
+  "1216x832": { label: "SDXL 横图", detail: "3:2 · 1216x832" },
+  "1024x1024": { label: "SDXL 方图", detail: "1:1 · 1024x1024" },
+  "768x1344": { label: "SDXL 竖屏", detail: "9:16 · 768x1344" },
+  "1344x768": { label: "SDXL 宽屏", detail: "16:9 · 1344x768" },
 };
 
 export function getImageSizeOptions(model: string, size: SizeOption["value"]): SizeOption[] {

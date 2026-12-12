@@ -552,7 +552,7 @@ describe("生成接口安全校验顺序", () => {
     expect(create).not.toHaveBeenCalled();
     expect(charge).not.toHaveBeenCalled();
   });
-  it.each([9, 10])("PixAI 一张参考图扣 10 积分并保留审核，余额 %i", async (credits) => {
+  it.each([9, 10])("PixAI 一张参考图扣 10 积分并只查未成年，余额 %i", async (credits) => {
     const { create, charge } = submissionTransaction();
     mockRequireCurrentUserRecord.mockResolvedValue({ credits, id: "user_1" });
     mockGetGenerationChannelForModel.mockResolvedValue({ id: "pixai", baseUrl: "https://pix.mornye.uk/v1", creditCost: 5, defaultModel: "tsubaki-3-flash", models: ["tsubaki-3-flash"] });
@@ -560,7 +560,7 @@ describe("生成接口安全校验顺序", () => {
     mockParseGenerateRequest.mockResolvedValue(buildRequestBody({ model: "tsubaki-3-flash", images: [reference], imageUrls: [], size: "512x768" }));
     const response = await POST(new Request("https://app.unit.invalid/api/generate", { method: "POST" }));
     expect(response.status).toBe(credits === 9 ? 402 : 200);
-    expect(mockCheckGenerationInput).toHaveBeenCalledWith(expect.objectContaining({ skipContentModeration: false }));
+    expect(mockCheckGenerationInput).toHaveBeenCalledWith(expect.objectContaining({ skipContentModeration: "minors" }));
     if (credits === 9) {
       expect(create).not.toHaveBeenCalled();
       expect(charge).not.toHaveBeenCalled();

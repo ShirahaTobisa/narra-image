@@ -49,6 +49,7 @@ func TestWorkerContractsDB(t *testing.T) {
 			{"ModelDailyUsage", `ALTER TABLE "ModelDailyUsage" RENAME TO "QuotaProbeUsage"`, `ALTER TABLE "QuotaProbeUsage" RENAME TO "ModelDailyUsage"`},
 			{"ModelDailyUsage.dateKey", `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "dateKey" TO "quotaProbeDay"`, `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "quotaProbeDay" TO "dateKey"`},
 			{"ModelDailyUsage.slot", `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "slot" TO "quotaProbeSlot"`, `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "quotaProbeSlot" TO "slot"`},
+			{"ModelDailyUsage.credits", `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "credits" TO "quotaProbeCredits"`, `ALTER TABLE "ModelDailyUsage" RENAME COLUMN "quotaProbeCredits" TO "credits"`},
 			{"narra_enforce_model_daily_quota", `ALTER FUNCTION narra_enforce_model_daily_quota() RENAME TO quota_probe_enforce`, `ALTER FUNCTION quota_probe_enforce() RENAME TO narra_enforce_model_daily_quota`},
 			{"narra_release_model_daily_quota", `ALTER FUNCTION narra_release_model_daily_quota() RENAME TO quota_probe_release`, `ALTER FUNCTION quota_probe_release() RENAME TO narra_release_model_daily_quota`},
 			{"GenerationJob_model_daily_quota", `ALTER TABLE "GenerationJob" DISABLE TRIGGER "GenerationJob_model_daily_quota"`, `ALTER TABLE "GenerationJob" ENABLE TRIGGER "GenerationJob_model_daily_quota"`},

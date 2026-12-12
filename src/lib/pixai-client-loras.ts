@@ -1,8 +1,11 @@
-// 纯浏览器端直连 PixAI 公开 CORS API（api.pixai.art）拉取与解析 Tsubaki.3（MMDIT26B_MODEL）兼容 LoRA。
+// 纯浏览器端直连 PixAI 公开 CORS API（api.pixai.art）拉取与解析 Tsubaki.3（MMDIT26B_MODEL）及 WAI Illustrious（SDXL_MODEL）兼容 LoRA。
 // 所有请求均由用户浏览器直接发往 api.pixai.art，不消耗公益站服务器任何带宽或请求配额。
 
 export const PIXAI_PUBLIC_API_BASE = "https://api.pixai.art";
 export const PIXAI_TSUBAKI3_LORA_BASE_TYPE = "MMDIT26B_MODEL";
+export const PIXAI_SDXL_LORA_BASE_TYPE = "SDXL_MODEL";
+export type PixaiLoraBaseType = typeof PIXAI_TSUBAKI3_LORA_BASE_TYPE | typeof PIXAI_SDXL_LORA_BASE_TYPE;
+
 const PIXAI_FETCH_TIMEOUT_MS = 10_000;
 
 function withTimeoutSignal(external?: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
@@ -46,6 +49,7 @@ export type CuratedPixaiStylePreset = {
   id: string;
   label: string;
   hint: string;
+  baseType?: PixaiLoraBaseType;
   tags: Array<{ versionId: string; weight: number }>;
 };
 
@@ -54,6 +58,7 @@ export const CURATED_PIXAI_STYLE_PRESETS: readonly CuratedPixaiStylePreset[] = [
     id: "glossy-porcelain",
     label: "瓷肌光泽精绘",
     hint: "通透瓷白皮肤 + 细腻发丝高光，最均衡的万金油首选",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [
       { versionId: "2074026499546343094", weight: 0.55 },
       { versionId: "2044126797069877748", weight: 0.40 },
@@ -63,6 +68,7 @@ export const CURATED_PIXAI_STYLE_PRESETS: readonly CuratedPixaiStylePreset[] = [
     id: "clean-soft",
     label: "清透柔光同人",
     hint: "干净细线 + 水润清亮瞳孔，适合日常与近景特写",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [
       { versionId: "2057127634749595089", weight: 0.65 },
       { versionId: "2044126778199703636", weight: 0.35 },
@@ -72,12 +78,14 @@ export const CURATED_PIXAI_STYLE_PRESETS: readonly CuratedPixaiStylePreset[] = [
     id: "clear-niji7",
     label: "Niji7 锐利光影",
     hint: "明暗交界果断、戏剧张力极强，适合强氛围插画",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [{ versionId: "2057480791351181110", weight: 0.65 }],
   },
   {
     id: "anime-cel",
     label: "剧场版赛璐珞",
     hint: "标准日本高预算动画电影 / 视觉小说 CG 上色",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [
       { versionId: "2057377553972317933", weight: 0.60 },
       { versionId: "2044126778199703636", weight: 0.35 },
@@ -87,18 +95,67 @@ export const CURATED_PIXAI_STYLE_PRESETS: readonly CuratedPixaiStylePreset[] = [
     id: "sketch-line",
     label: "灵动手绘线稿",
     hint: "去 AI 磨皮感，保留独立同人画师手绘线条笔触",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [{ versionId: "2057153030139801182", weight: 0.55 }],
   },
   {
     id: "galgame-master",
     label: "王道商业立绘",
     hint: "干净规整的日系商业 Galgame 角色立绘平涂",
+    baseType: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
     tags: [
       { versionId: "2044126788760961351", weight: 0.60 },
       { versionId: "2044126778199703636", weight: 0.30 },
     ],
   },
 ] as const;
+
+export const CURATED_PIXAI_SDXL_STYLE_PRESETS: readonly CuratedPixaiStylePreset[] = [
+  {
+    id: "sdxl-yume-illustrious",
+    label: "梦幻精绘同人",
+    hint: "Illustrious 人气第一清透画师风，眼神与发丝光泽细腻",
+    baseType: PIXAI_SDXL_LORA_BASE_TYPE,
+    tags: [{ versionId: "1865175337508422524", weight: 0.65 }],
+  },
+  {
+    id: "sdxl-detailed-anime",
+    label: "精致日系插画",
+    hint: "强化服饰褶皱与立绘细节层次，适合单人精细立绘",
+    baseType: PIXAI_SDXL_LORA_BASE_TYPE,
+    tags: [{ versionId: "1876220270697464928", weight: 0.60 }],
+  },
+  {
+    id: "sdxl-genki-cel",
+    label: "鲜明赛璐珞",
+    hint: "高饱和度清脆线稿与动画分色，充满元气感",
+    baseType: PIXAI_SDXL_LORA_BASE_TYPE,
+    tags: [{ versionId: "1868233776601130732", weight: 0.60 }],
+  },
+  {
+    id: "sdxl-porcelain-cool",
+    label: "冷调瓷白肌",
+    hint: "冷调柔光 + 通透瓷白肤质，适合清冷氛围感插画",
+    baseType: PIXAI_SDXL_LORA_BASE_TYPE,
+    tags: [{ versionId: "1791565226749812112", weight: 0.55 }],
+  },
+  {
+    id: "sdxl-soft-pastel",
+    label: "柔彩水粉插画",
+    hint: "柔和粉彩过渡与空气感光晕，治愈系绘本氛围",
+    baseType: PIXAI_SDXL_LORA_BASE_TYPE,
+    tags: [{ versionId: "1919989475159755160", weight: 0.60 }],
+  },
+] as const;
+
+export function getCuratedPixaiPresetsForBaseType(baseType: PixaiLoraBaseType = PIXAI_TSUBAKI3_LORA_BASE_TYPE) {
+  return baseType === PIXAI_SDXL_LORA_BASE_TYPE ? CURATED_PIXAI_SDXL_STYLE_PRESETS : CURATED_PIXAI_STYLE_PRESETS;
+}
+
+const ALL_CURATED_PRESETS: readonly CuratedPixaiStylePreset[] = [
+  ...CURATED_PIXAI_STYLE_PRESETS,
+  ...CURATED_PIXAI_SDXL_STYLE_PRESETS,
+];
 
 const LORA_TAG_GLOBAL_RE = /<lora:([^:>]+)(?::([+-]?\d+(?:\.\d+)?))?>/gi;
 const PIXAI_URL_IDS_RE = /pixai\.art\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?model\/(\d+)(?:\/(\d+))?/i;
@@ -173,7 +230,7 @@ export function togglePresetInPrompt(prompt: string, preset: CuratedPixaiStylePr
   const active = isPresetActiveInPrompt(prompt, preset);
   let next = prompt;
   // 切换预设画风时，先清理其它内置画风预设的标签，保留用户自己挂的角色 LoRA
-  for (const candidate of CURATED_PIXAI_STYLE_PRESETS) {
+  for (const candidate of ALL_CURATED_PRESETS) {
     for (const tag of candidate.tags) {
       next = removePromptLora(next, tag.versionId);
     }
@@ -213,7 +270,7 @@ function readTriggerWords(version: Record<string, unknown>): string | null {
   return words || null;
 }
 
-function parseLoraCard(raw: unknown): PixaiLoraItem | null {
+function parseLoraCard(raw: unknown, targetBaseType: PixaiLoraBaseType): PixaiLoraItem | null {
   if (!isRecord(raw)) return null;
   const flag = isRecord(raw.flag) ? raw.flag : null;
   if (flag?.shouldBlur === true) return null;
@@ -226,14 +283,14 @@ function parseLoraCard(raw: unknown): PixaiLoraItem | null {
   const baseTypes = Array.isArray(raw.loraBaseModelTypes)
     ? raw.loraBaseModelTypes.filter((item): item is string => typeof item === "string")
     : [];
-  if (baseTypes.length > 0 && !baseTypes.includes(PIXAI_TSUBAKI3_LORA_BASE_TYPE)) {
+  if (baseTypes.length > 0 && !baseTypes.includes(targetBaseType)) {
     return null;
   }
 
   const latest = isRecord(raw.latestAvailableVersion) ? raw.latestAvailableVersion : null;
   const latestId = (latest && readString(latest, "id")) || readString(raw, "latestAvailableVersionId");
   const latestBaseType = latest ? readString(latest, "loraBaseModelType") : "";
-  const needsVersionResolution = !latestId || (Boolean(latestBaseType) && latestBaseType !== PIXAI_TSUBAKI3_LORA_BASE_TYPE);
+  const needsVersionResolution = !latestId || (Boolean(latestBaseType) && latestBaseType !== targetBaseType);
 
   return {
     modelId,
@@ -255,14 +312,16 @@ export async function fetchPixaiLorasFromBrowser(options: {
   sort?: PixaiLoraSort;
   limit?: number;
   offset?: number;
+  baseType?: PixaiLoraBaseType;
   signal?: AbortSignal;
 }): Promise<PixaiLoraItem[]> {
+  const targetBaseType = options.baseType ?? PIXAI_TSUBAKI3_LORA_BASE_TYPE;
   const keyword = (options.keyword ?? "").trim();
   const limit = Math.min(36, Math.max(1, options.limit ?? 24));
   const offset = Math.max(0, options.offset ?? 0);
   const params = new URLSearchParams({
     usageType: "LORA",
-    loraBaseModelTypes: PIXAI_TSUBAKI3_LORA_BASE_TYPE,
+    loraBaseModelTypes: targetBaseType,
     limit: String(limit),
     offset: String(offset),
   });
@@ -305,17 +364,17 @@ export async function fetchPixaiLorasFromBrowser(options: {
       ? payload
       : [];
 
-  return list.map(parseLoraCard).filter((item): item is PixaiLoraItem => item !== null);
+  return list.map((raw) => parseLoraCard(raw, targetBaseType)).filter((item): item is PixaiLoraItem => item !== null);
 }
 
-/**
- * 确保拿到真正兼容 Tsubaki.3（MMDIT26B_MODEL）的 versionId：
- * - 支持多版本混合模型（外层含 MMDIT26B 但最新默认版是 MMDIT26A/SDXL 时，自动拉取 /versions 匹配 MMDIT26B 分支）；
- * - 支持用户直接粘贴 PixAI URL / modelId / versionId 校验兼容性。
- */
+function baseTypeLabel(baseType: PixaiLoraBaseType): string {
+  return baseType === PIXAI_SDXL_LORA_BASE_TYPE ? "WAI Illustrious（SDXL）" : "Tsubaki.3（MMDIT26B）";
+}
+
 export async function resolveCompatiblePixaiLoraVersion(
   inputOrItem: string | PixaiLoraItem,
   signal?: AbortSignal,
+  targetBaseType: PixaiLoraBaseType = PIXAI_TSUBAKI3_LORA_BASE_TYPE,
 ): Promise<{ versionId: string; title: string; triggerWords: string | null }> {
   if (typeof inputOrItem !== "string") {
     if (!inputOrItem.needsVersionResolution) {
@@ -325,7 +384,7 @@ export async function resolveCompatiblePixaiLoraVersion(
         triggerWords: inputOrItem.triggerWords,
       };
     }
-    return fetchCompatibleVersionForModelId(inputOrItem.modelId, inputOrItem.title, signal);
+    return fetchCompatibleVersionForModelId(inputOrItem.modelId, inputOrItem.title, targetBaseType, signal);
   }
 
   const trimmed = inputOrItem.trim();
@@ -335,19 +394,19 @@ export async function resolveCompatiblePixaiLoraVersion(
   if (urlMatch) {
     const [, modelId, explicitVersionId] = urlMatch;
     if (explicitVersionId) {
-      return verifyExactVersionId(explicitVersionId, signal);
+      return verifyExactVersionId(explicitVersionId, targetBaseType, signal);
     }
-    return fetchCompatibleVersionForModelId(modelId, `LoRA ${modelId}`, signal);
+    return fetchCompatibleVersionForModelId(modelId, `LoRA ${modelId}`, targetBaseType, signal);
   }
 
   if (/^\d{15,24}$/.test(trimmed)) {
     try {
-      return await verifyExactVersionId(trimmed, signal);
+      return await verifyExactVersionId(trimmed, targetBaseType, signal);
     } catch (firstError) {
       if (firstError instanceof Error && firstError.message.includes("不兼容")) {
         throw firstError;
       }
-      return fetchCompatibleVersionForModelId(trimmed, `LoRA ${trimmed}`, signal);
+      return fetchCompatibleVersionForModelId(trimmed, `LoRA ${trimmed}`, targetBaseType, signal);
     }
   }
 
@@ -356,6 +415,7 @@ export async function resolveCompatiblePixaiLoraVersion(
 
 async function verifyExactVersionId(
   versionId: string,
+  targetBaseType: PixaiLoraBaseType,
   signal?: AbortSignal,
 ): Promise<{ versionId: string; title: string; triggerWords: string | null }> {
   const timed = withTimeoutSignal(signal);
@@ -383,12 +443,12 @@ async function verifyExactVersionId(
     throw new Error("版本数据无效");
   }
   const baseType = readString(version, "loraBaseModelType");
-  if (baseType && baseType !== PIXAI_TSUBAKI3_LORA_BASE_TYPE) {
+  if (baseType && baseType !== targetBaseType) {
     const modelId = readString(version, "modelId");
     if (modelId) {
-      return fetchCompatibleVersionForModelId(modelId, readString(version, "modelTitle") || `LoRA ${versionId}`, signal);
+      return fetchCompatibleVersionForModelId(modelId, readString(version, "modelTitle") || `LoRA ${versionId}`, targetBaseType, signal);
     }
-    throw new Error(`该 LoRA 基于 ${baseType} 训练，与 Tsubaki.3 不兼容`);
+    throw new Error(`该 LoRA 基于 ${baseType} 训练，与 ${baseTypeLabel(targetBaseType)} 不兼容`);
   }
   return {
     versionId: readString(version, "id"),
@@ -400,6 +460,7 @@ async function verifyExactVersionId(
 async function fetchCompatibleVersionForModelId(
   modelId: string,
   fallbackTitle: string,
+  targetBaseType: PixaiLoraBaseType,
   signal?: AbortSignal,
 ): Promise<{ versionId: string; title: string; triggerWords: string | null }> {
   const timed = withTimeoutSignal(signal);
@@ -433,7 +494,7 @@ async function fetchCompatibleVersionForModelId(
     if (!isRecord(item)) continue;
     const id = readString(item, "id");
     const baseType = readString(item, "loraBaseModelType");
-    if (id && baseType === PIXAI_TSUBAKI3_LORA_BASE_TYPE) {
+    if (id && baseType === targetBaseType) {
       return {
         versionId: id,
         title: readString(item, "modelTitle") || fallbackTitle,
@@ -441,5 +502,5 @@ async function fetchCompatibleVersionForModelId(
       };
     }
   }
-  throw new Error("该 LoRA 没有兼容 Tsubaki.3（MMDIT26B）的版本，请换一个支持 Tsubaki.3 的 LoRA");
+  throw new Error(`该 LoRA 没有兼容 ${baseTypeLabel(targetBaseType)} 的版本，请换一个对应底座的 LoRA`);
 }

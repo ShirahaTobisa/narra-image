@@ -12,9 +12,15 @@ describe("积分规则", () => {
     ["tsubaki-3-flash", 1, 0, 8],
     ["tsubaki-3-flash", 1, 1, 10],
     ["tsubaki-3-flash", 1, 4, 16],
+    ["wai-illustrious", 1, 0, 10],
+    ["wai-illustrious", 1, 1, 12],
+    ["wai-illustrious", 1, 4, 18],
     ["tsubaki-3-pro", 1, 0, 18],
     ["tsubaki-3-pro", 1, 1, 22],
     ["tsubaki-3-pro", 1, 4, 34],
+    ["tsubaki-3-ultra", 1, 0, 28],
+    ["tsubaki-3-ultra", 1, 1, 33],
+    ["tsubaki-3-ultra", 1, 4, 48],
   ] as const)("PixAI %s %i 输出、%i 参考收费 %i", (model, count, referenceCount, expected) => {
     const input = { providerMode: "built_in" as const, builtInCreditCost: 5, model, count, referenceCount };
     expect(calculateGenerationCost(input)).toBe(expected);
@@ -28,7 +34,9 @@ describe("积分规则", () => {
   });
   it("PixAI 的价格说明跟着模型目录走", () => {
     expect(describeModelPricing("tsubaki-3-flash")).toBe("每张输出 8 积分，每张参考图额外 2 积分");
+    expect(describeModelPricing("wai-illustrious")).toBe("每张输出 10 积分，每张参考图额外 2 积分");
     expect(describeModelPricing("tsubaki-3-pro")).toBe("每张输出 18 积分，每张参考图额外 4 积分");
+    expect(describeModelPricing("tsubaki-3-ultra")).toBe("每张输出 28 积分，每张参考图额外 5 积分");
   });
   it("内置渠道按实际输出张数计费", () => {
     expect(

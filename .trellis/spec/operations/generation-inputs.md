@@ -145,17 +145,17 @@ if (local.blocked) return local;
 
 ### 签名
 
-- `usesDedicatedProvider({ baseUrl }, model)` 只接受 HTTPS `api.apimart.ai/v1 + seedream-5-5`、`h3.coolhs.com` 的根路径、`/v1`、`/api/v1 + h3`，或 `pix.mornye.uk/v1 + tsubaki-3-flash`（PixAI）；禁止凭据、查询参数、fragment 和非标准端口。返回值表示是否免站内审核：Seedream/H3 为 true；PixAI 只绑定渠道，返回 false，照常审核。
+- `usesDedicatedProvider({ baseUrl }, model)` 只接受 HTTPS `api.apimart.ai/v1 + seedream-5-5`、`h3.coolhs.com` 的根路径、`/v1`、`/api/v1 + h3`，或 `pix.mornye.uk/v1 + tsubaki-3-flash / tsubaki-3-pro / tsubaki-3-ultra / wai-illustrious`（PixAI）；禁止凭据、查询参数、fragment 和非标准端口。返回值是审核规则：Seedream/H3 为 true，免站内审核，只查账号暂停和图片格式；PixAI 为 `"minors"`，另外只用预审问一道「是不是未成年角色的性内容」（`MINOR_QUESTIONS`，跟后台预审开关和阈值走，措辞没有实测定过门槛），拦下记 category「未成年角色的性内容」。
 - `dedicatedGenerationSize(input, referenceCount)` 在上传和扣费前限制参数。`contracts/generation/v1/dedicated-models.json` 是 Node/Go/UI 共享限制；专用模型不得使用 GPT wildcard 渠道。
-- `GET /api/me/model-quotas` 要求登录，返回 `{ dateKey, resetAt, models: [{ model, limit, perUser, used, remaining, userUsed, userUsedCount, userRemaining }] }`，`private, no-store`，不返回其他用户 ID。
-- `ModelDailyUsage` 主键 `(model,dateKey,userId,slot)`，slot 从 1 起、每账号每天最多 perUser 个（迁移前的旧行为 1）；`jobId` 唯一且 `ON DELETE SET NULL`。`GenerationJob_model_daily_quota` 插入触发器预占，`GenerationJob_release_model_daily_quota` 更新触发器释放；Worker readiness 必须验证表、slot 列、函数和启用的正确触发器绑定。
+- `GET /api/me/model-quotas` 要求登录，返回 `{ dateKey, resetAt, models: [{ model, unit, poolKey, limit, perUser, used, remaining, userUsed, userUsedCount, userRemaining }] }`，`private, no-store`，不返回其他用户 ID。
+- `ModelDailyUsage` 主键 `(model,dateKey,userId,slot)`，含 `credits` 列记录共享积分池占用；`jobId` 唯一且 `ON DELETE SET NULL`。`GenerationJob_model_daily_quota` 插入触发器预占，`GenerationJob_release_model_daily_quota` 更新触发器释放；Worker readiness 必须验证表、`slot` / `credits` 列、函数和启用的正确触发器绑定。
 
 ### 契约
 
 - Seedream 固定 1K、PNG/JPEG、最多一张参考图和一个输出；H3 单参考/单结果、4/6/8 秒、最长边不超过 1440。超大 Seedream 尺寸按原比例收敛到 1K，Worker 请求显式带 1K，不能采用供应商默认 2K。
-- PixAI（`tsubaki-3-flash` 与 `tsubaki-3-pro`）文生图与图生图均固定单次 1 张（`maxOutputs: 1`），最多 4 张参考图，输出格式固定 PNG（`formats: ["png"]`）；尺寸限 `auto` 与 7 个原生 2K 尺寸（`1152x1744`、`1744x1152`、`1408x1408`、`1232x1632`、`1632x1232`、`1056x1888`、`1888x1056`），常见 1K/OpenAI 尺寸自动等比升频为对应原生 2K 尺寸，其余超限尺寸（如 4K `3840x2160`）拒绝。两个模型统一通过 `stripPixaiUnsupportedOptions` / Worker 分支剔除 OpenAI 专有的 `quality`、`outputFormat`、`outputCompression`、`moderation`、`safety_identifier`；其中 `tsubaki-3-flash`（8 步蒸馏，上游 `negativePrompt=off`）同时自动剔除 `negativePrompt`，而 `tsubaki-3-pro`（28 步精绘）在文生图模式下保留并透传 `negativePrompt`（带参考图时与负向词及 `<lora:...>` 互斥）。按目录 `credits` 换算计费：`tsubaki-3-flash` 每张输出 8 积分 + 每张参考图 2 积分（全站日限 110 / 每人 8），`tsubaki-3-pro` 每张输出 18 积分 + 每张参考图 4 积分（全站日限 65 / 每人 3），确保在极端满载下每日上游总开销严格低于隔离公益池每日签到保底回血（净正盈余）。
-- 只由服务端已选定的可信渠道决定跳过词库、本机 NSFW、远程审核和预审；仍校验参考图格式/大小，保留封禁、人工暂停、账户处罚和计费。客户端同名字段无效，头像及广场审核不变。
-- 名额按模型分开：Seedream/H3 各自全站每天 10 次、每账号 1 次；PixAI 全站 200 次、每账号 10 次（按任务计，一次出多张也算一次）。UTC+9 零点重置；排队即占名额。Node 网页、Canvas、API 与 Go gateway 共用数据库裁决，预查询仅改善提示。目录的 `dailyQuota` 只管提示和预查询，裁决用触发器里写死的数字，改名额要同时改目录并新增迁移。
+- PixAI（`tsubaki-3-flash`、`tsubaki-3-pro`、`tsubaki-3-ultra`、`wai-illustrious`）文生图与图生图均固定单次 1 张（`maxOutputs: 1`），最多 4 张参考图，输出格式固定 PNG（`formats: ["png"]`）；Tsubaki.3 三款限 `auto` 与 7 个原生 2K 尺寸（`1152x1744`、`1744x1152`、`1408x1408`、`1232x1632`、`1632x1232`、`1056x1888`、`1888x1056`），`wai-illustrious` 限 `auto` 与 5 个 SDXL 1MP 黄金画幅（`832x1216`、`1216x832`、`1024x1024`、`768x1344`、`1344x768`，避免超像素加价）。统一剔除 OpenAI 专有的 `quality`、`outputFormat`、`outputCompression`、`moderation`、`safety_identifier`；`tsubaki-3-flash` 自动剔除 `negativePrompt`，Pro / Ultra / WAI 保留并透传 `negativePrompt`。按目录 `credits` 换算计费并共用每日 PixAI 积分池（全站 4500 积分/天、每人 90 积分/天）：`tsubaki-3-flash` 8+2/参考图、`wai-illustrious` 10+2/参考图、`tsubaki-3-pro` 18+4/参考图、`tsubaki-3-ultra` 28+5/参考图，确保极端满载下每日上游总开销严格低于隔离公益池每日签到保底回血。
+- 只由服务端已选定的可信渠道决定跳过词库、本机 NSFW、远程审核和预审（PixAI 例外：预审改问未成年那一道）；仍校验参考图格式/大小，保留封禁、人工暂停、账户处罚和计费。客户端同名字段无效，头像及广场审核不变。
+- 名额规则：Seedream/H3 各自全站每天 10 次、每账号 1 次；PixAI 四款模型共用每日积分池（全站 4500 积分、每账号 90 积分）。UTC+9 零点重置；排队即占名额。Node 网页、Canvas、API 与 Go gateway 共用数据库裁决，预查询仅改善提示。改名额要同时改目录并新增迁移。
 - 写任务事务使用 `READ COMMITTED`，触发器在 `(model,dateKey)` 的事务级 advisory lock 后检查最新用量；不能改为保留旧快照的 `REPEATABLE READ`。任务和扣款回滚时用量同回滚。
 - 明确 `FAILED`、`creditsSpent=0`、handoff 为 NULL/NOT_STARTED/RESOLVED 且无图片/视频结果才退名额。`HANDOFF_UNKNOWN`、`RESULT_PERSIST_FAILED` 和部分结果保留；删除历史、换 API Key、进程重启均不重置。
 

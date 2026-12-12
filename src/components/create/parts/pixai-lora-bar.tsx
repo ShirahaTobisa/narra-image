@@ -18,11 +18,15 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
+import { getPixaiLoraBaseType } from "@/lib/generation/model-limits";
 import {
+  CURATED_PIXAI_SDXL_STYLE_PRESETS,
   CURATED_PIXAI_STYLE_PRESETS,
   extractPromptLoras,
   fetchPixaiLorasFromBrowser,
+  getCuratedPixaiPresetsForBaseType,
   isPresetActiveInPrompt,
+  PIXAI_SDXL_LORA_BASE_TYPE,
   removePromptLora,
   resolveCompatiblePixaiLoraVersion,
   togglePresetInPrompt,
@@ -33,6 +37,7 @@ import {
 } from "@/lib/pixai-client-loras";
 
 type PixaiLoraBarProps = {
+  model?: string;
   prompt: string;
   onChangePrompt: (nextPrompt: string) => void;
   hasReferenceImages: boolean;
@@ -63,11 +68,15 @@ function formatCompactCount(count: number): string {
 }
 
 export function PixaiLoraBar({
+  model,
   prompt,
   onChangePrompt,
   hasReferenceImages,
   isPending,
 }: PixaiLoraBarProps) {
+  const baseType = getPixaiLoraBaseType(model);
+  const isSdxl = baseType === PIXAI_SDXL_LORA_BASE_TYPE;
+  const curatedPresets = getCuratedPixaiPresetsForBaseType(baseType);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState<PixaiLoraCategory>("style");
@@ -91,7 +100,7 @@ export function PixaiLoraBar({
 
   const [knownTitles, setKnownTitles] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
-    for (const preset of CURATED_PIXAI_STYLE_PRESETS) {
+    for (const preset of [...CURATED_PIXAI_STYLE_PRESETS, ...CURATED_PIXAI_SDXL_STYLE_PRESETS]) {
       for (const tag of preset.tags) {
         initial[tag.versionId] = preset.label;
       }
@@ -103,11 +112,11 @@ export function PixaiLoraBar({
   const activeVersionSet = useMemo(() => new Set(activeLoras.map((item) => item.target)), [activeLoras]);
   const presetVersionIds = useMemo(() => {
     const ids = new Set<string>();
-    for (const preset of CURATED_PIXAI_STYLE_PRESETS) {
+    for (const preset of curatedPresets) {
       for (const tag of preset.tags) ids.add(tag.versionId);
     }
     return ids;
-  }, []);
+  }, [curatedPresets]);
   const customActiveLoras = useMemo(
     () => activeLoras.filter((item) => !presetVersionIds.has(item.target)),
     [activeLoras, presetVersionIds],
@@ -128,6 +137,7 @@ export function PixaiLoraBar({
         category,
         sort,
         limit: 24,
+        baseType,
         signal: controller.signal,
       })
         .then((list) => {
@@ -153,7 +163,7 @@ export function PixaiLoraBar({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [browserOpen, keyword, category, sort]);
+  }, [browserOpen, keyword, category, sort, baseType]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -168,7 +178,7 @@ export function PixaiLoraBar({
     const targetWeight = weight;
     setResolvingId(item.modelId);
     try {
-      const resolved = await resolveCompatiblePixaiLoraVersion(item);
+      const resolved = await resolveCompatiblePixaiLoraVersion(item, undefined, baseType);
       setKnownTitles((prev) => ({ ...prev, [resolved.versionId]: resolved.title }));
       const currentPrompt = latestPromptRef.current;
       const currentTargets = new Set(extractPromptLoras(currentPrompt).map((entry) => entry.target));
@@ -192,7 +202,7 @@ export function PixaiLoraBar({
     setDirectFeedback(null);
     setActionError(null);
     try {
-      const resolved = await resolveCompatiblePixaiLoraVersion(raw);
+      const resolved = await resolveCompatiblePixaiLoraVersion(raw, undefined, baseType);
       setKnownTitles((prev) => ({ ...prev, [resolved.versionId]: resolved.title }));
       const next = upsertPromptLora(latestPromptRef.current, resolved.versionId, targetWeight);
       latestPromptRef.current = next;
@@ -224,7 +234,7 @@ export function PixaiLoraBar({
           一键画风
         </span>
 
-        {CURATED_PIXAI_STYLE_PRESETS.map((preset) => {
+        {curatedPresets.map((preset) => {
           const active = isPresetActiveInPrompt(prompt, preset);
           return (
             <button
@@ -307,7 +317,7 @@ export function PixaiLoraBar({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)]/70 pb-2.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[var(--ink)]">
-                PixAI Tsubaki.3 兼容 LoRA 市场
+                {isSdxl ? "PixAI WAI Illustrious（SDXL）兼容 LoRA 市场" : "PixAI Tsubaki.3 兼容 LoRA 市场"}
               </span>
               <span className="rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
                 浏览器直连 · 自动过滤不兼容旧版
@@ -450,7 +460,9 @@ export function PixaiLoraBar({
               </Alert>
             ) : items.length === 0 ? (
               <div className="py-8 text-center text-xs text-[var(--ink-soft)]">
-                未找到支持 Tsubaki.3（MMDIT26B）的匹配 LoRA，建议尝试英文或日文原名搜索。
+                {isSdxl
+                  ? "未找到支持 WAI Illustrious（SDXL）的匹配 LoRA，建议尝试英文或日文原名搜索。"
+                  : "未找到支持 Tsubaki.3（MMDIT26B）的匹配 LoRA，建议尝试英文或日文原名搜索。"}
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">

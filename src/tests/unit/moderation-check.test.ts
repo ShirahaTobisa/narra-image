@@ -38,6 +38,7 @@ import {
   listModerationOffenders,
   REFUSAL_BAN_MESSAGE,
   MANUAL_PAUSE_MESSAGE,
+  MINOR_BLOCK_MESSAGE,
   AI_BLOCK_MESSAGE,
   MODERATION_UNAVAILABLE_MESSAGE,
   PROVIDER_COOLDOWN_MESSAGE,
@@ -121,6 +122,29 @@ describe("内容审核 checkGenerationInput", () => {
     await expect(assertExternalGenerationAllowed("u1", { prompt: "a cat", sourceImages: [{ data: Buffer.from("bad"), mimeType: "image/png" }] }, channel)).rejects.toThrow("参考图无法读取");
     expect(global.fetch).not.toHaveBeenCalled();
     expect(mockDb.contentReview.create).not.toHaveBeenCalled();
+  });
+
+  it("PixAI 只用预审问未成年那一道，不过关键词和模型审核，跟后台预审开关走", async () => {
+    const channel = { baseUrl: "https://pix.mornye.uk/v1", model: "tsubaki-3-flash" };
+    mockDb.user.findUnique.mockResolvedValue({ role: "USER" });
+    mockDb.generationJob.findFirst.mockResolvedValue(null);
+    mockResolveConfig.mockResolvedValue(aiConfig());
+    mockPrecheck.mockResolvedValue({ refuse: false });
+    await expect(assertExternalGenerationAllowed("u1", { prompt: "a cat" }, channel)).resolves.toBeUndefined();
+    expect(mockPrecheck).toHaveBeenCalledWith("a cat", [], 0.5, true);
+    expect(mockMatchWords).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+
+    mockPrecheck.mockResolvedValue({ model: "decision", reason: "其他", refuse: true, score: 0.9 });
+    await expect(assertExternalGenerationAllowed("u1", { prompt: "a cat" }, channel)).rejects.toThrow(MINOR_BLOCK_MESSAGE);
+    expect(mockDb.contentReview.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ aiScore: 0.9, category: "未成年角色的性内容", kind: "precheck" }),
+    });
+
+    mockPrecheck.mockClear();
+    mockResolveConfig.mockResolvedValue(baseConfig({ precheckEnabled: false }));
+    await expect(assertExternalGenerationAllowed("u1", { prompt: "a cat" }, channel)).resolves.toBeUndefined();
+    expect(mockPrecheck).not.toHaveBeenCalled();
   });
 
   it("专用模型配到 GPT 渠道时拒绝，GPT 本身仍执行原审核", async () => {
