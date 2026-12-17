@@ -227,7 +227,7 @@ export function ProfileForm({
               <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)]/40 px-4 py-3">
                 <p className="text-sm font-medium text-[var(--ink)]">{linkedLabel}</p>
                 <p className="mt-0.5 text-xs text-[var(--ink-soft)]">
-                  已绑定此账号。为保留可用的登录方式，普通账号不能解绑 Discord。
+                  已绑定此账号。这个账号没有密码，只能用 Discord 登录，不能解绑。
                 </p>
               </div>
             )
@@ -326,7 +326,7 @@ export function ProfileForm({
                 className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]/50 px-4 py-3 text-sm text-[var(--ink-soft)] outline-none"
               />
               <p className="mt-1.5 text-xs text-[var(--ink-soft)]">
-                邮箱仅作账号记录展示，暂不支持修改。普通账号通过 Discord 登录，管理员可使用已设置的邮箱密码恢复登录。
+                邮箱暂不支持修改。用邀请码注册的账号凭邮箱和密码登录。
               </p>
             </div>
           </div>

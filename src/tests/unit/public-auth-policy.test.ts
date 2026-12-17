@@ -46,7 +46,7 @@ function loginRequest(extra = {}) {
   });
 }
 
-describe("Discord 公开准入与管理员密码恢复", () => {
+describe("Discord 准入与邮箱密码登录", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.findUser.mockResolvedValue(admin);
@@ -57,11 +57,17 @@ describe("Discord 公开准入与管理员密码恢复", () => {
     vi.stubGlobal("fetch", vi.fn());
   });
 
-  it("普通邮箱账号即使提交管理员标记且密码正确也不能登录", async () => {
+  it("普通邮箱账号密码正确即可登录，提交管理员标记也只得到普通会话", async () => {
     mocks.findUser.mockResolvedValue({ ...admin, role: "USER" });
     const response = await login(loginRequest({ admin: true, role: "ADMIN" }));
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: expect.stringContaining("Discord") });
+    expect(response.status).toBe(200);
+    expect(mocks.attachSession).toHaveBeenCalledWith(expect.anything(), { role: "user", userId: admin.id });
+  });
+
+  it("没有密码的 Discord 账号不能用密码登录", async () => {
+    mocks.findUser.mockResolvedValue({ ...admin, passwordHash: null, role: "USER" });
+    expect((await login(loginRequest())).status).toBe(401);
+    expect(mocks.verifyPassword).not.toHaveBeenCalled();
     expect(mocks.attachSession).not.toHaveBeenCalled();
   });
 
@@ -106,7 +112,7 @@ describe("Discord 公开准入与管理员密码恢复", () => {
   it("公开领码接口直接关闭，不占用邀请码", async () => {
     const response = await claim();
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: expect.stringContaining("Discord") });
+    expect(await response.json()).toEqual({ error: expect.stringContaining("管理员") });
     expect(mocks.claimInvite).not.toHaveBeenCalled();
     expect(mocks.turnstile).not.toHaveBeenCalled();
   });
@@ -132,13 +138,8 @@ describe("Discord 公开准入与管理员密码恢复", () => {
     expect(await getEnabledOAuthProviders()).toEqual([]);
   });
 
-  it("普通用户即使有密码也不能解绑唯一可用的 Discord", async () => {
+  it("有密码才能解绑 Discord，没密码的被拒绝", async () => {
     mocks.currentUser.mockResolvedValue({ ...admin, role: "USER" });
-    expect((await unlinkDiscord()).status).toBe(403);
-    expect(mocks.updateUser).not.toHaveBeenCalled();
-  });
-
-  it("有密码的管理员可以解绑，管理员无密码仍被拒绝", async () => {
     expect((await unlinkDiscord()).status).toBe(200);
     expect(mocks.updateUser).toHaveBeenCalledWith({ where: { id: admin.id }, data: { oauthId: null, oauthProvider: null } });
     mocks.updateUser.mockClear();

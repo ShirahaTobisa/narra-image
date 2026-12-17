@@ -230,7 +230,7 @@ function DefaultMobileNav({
                     onClick={() => setOpen(false)}
                     className="flex w-full items-center justify-center rounded-2xl bg-[var(--ink)] py-3.5 text-sm font-semibold text-[var(--on-ink)] shadow-md hover:bg-[var(--accent)] transition-all duration-200"
                   >
-                    Discord 登录
+                    登录账号
                   </Link>
                 </div>
               )}

@@ -4,7 +4,6 @@ import { SiteHeader } from "@/components/marketing/site-header";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { db } from "@/lib/db";
 import { getEnabledOAuthProviders } from "@/lib/auth/oauth-config";
-import { canUsePasswordLogin } from "@/lib/auth/access-policy";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/constants";
 import { serializeUser } from "@/lib/prisma-mappers";
 import { getCurrentUserRecord } from "@/lib/server/current-user";
@@ -61,7 +60,7 @@ export default async function SettingsPage({
         <ProfileForm
           user={currentUser}
           oauthProvider={user.oauthProvider}
-          canUnlinkOAuth={hasPassword && canUsePasswordLogin(user.role)}
+          canUnlinkOAuth={hasPassword}
           oauthProviders={oauthProviders}
           queryNotice={queryNotice}
         />

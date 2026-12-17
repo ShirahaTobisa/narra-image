@@ -19,41 +19,27 @@ import LoginPage from "@/app/login/page";
 import RegisterPage from "@/app/register/page";
 import InviteClaimPage from "@/app/invite-claim/page";
 
-describe("公开登录页面", () => {
+describe("登录和注册页面", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.providers.mockResolvedValue([{ type: "discord", displayName: "Discord" }, { type: "linuxdo", displayName: "LinuxDo" }]);
+    mocks.providers.mockResolvedValue([{ type: "discord", displayName: "Discord", inviteExempt: true }]);
     mocks.turnstile.mockResolvedValue({ isEnabled: true, siteKey: "test-key", protectLogin: true, protectRegister: true });
   });
 
-  it("公开入口只有 Discord，无邮箱、邀请码或 LinuxDo，且不加载验证码配置", async () => {
+  it("登录页同时有邮箱密码和 Discord，并给出邀请码注册入口", async () => {
     render(await LoginPage({}));
-    expect(screen.getByRole("link", { name: /使用 Discord 登录/ })).toHaveAttribute("href", "/api/auth/oauth/discord");
-    expect(screen.queryByLabelText("邮箱")).not.toBeInTheDocument();
-    expect(screen.queryByText(/邀请码/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/LinuxDo/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "管理员恢复登录" })).toHaveAttribute("href", "/login?admin=1");
-    expect(mocks.turnstile).not.toHaveBeenCalled();
-  });
-
-  it("管理员恢复入口保留邮箱表单和验证码配置", async () => {
-    render(await LoginPage({ searchParams: Promise.resolve({ admin: "1" }) }));
     expect(screen.getByLabelText("邮箱")).toBeInTheDocument();
     expect(screen.getByLabelText("密码")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /使用 Discord 登录/ })).not.toBeInTheDocument();
-    expect(mocks.turnstile).toHaveBeenCalledOnce();
-    expect(mocks.providers).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: /使用 Discord 登录/ })).toHaveAttribute("href", "/api/auth/oauth/discord");
+    expect(screen.getByRole("link", { name: "使用邀请码注册" })).toHaveAttribute("href", "/register");
   });
 
-  it("Discord 未启用时明确提示，不回退到公开邮箱登录", async () => {
-    mocks.providers.mockResolvedValue([]);
-    render(await LoginPage({}));
-    expect(screen.getByText(/Discord 登录暂不可用/)).toBeInTheDocument();
-    expect(screen.queryByLabelText("邮箱")).not.toBeInTheDocument();
+  it("注册页带入链接里的邀请码", async () => {
+    render(await RegisterPage({ searchParams: Promise.resolve({ inviteCode: "ABCD1234" }) }));
+    expect(screen.getByLabelText("邀请码")).toHaveValue("ABCD1234");
   });
 
-  it("旧注册和领码页面转到统一 Discord 登录入口", async () => {
-    await expect(RegisterPage()).rejects.toThrow("redirect:/login");
+  it("公开领码页仍然关闭", async () => {
     await expect(InviteClaimPage()).rejects.toThrow("redirect:/login");
   });
 });

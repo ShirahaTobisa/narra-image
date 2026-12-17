@@ -1,6 +1,6 @@
-import { DISCORD_ONLY_MESSAGE } from "@/lib/auth/access-policy";
+import { LINUXDO_CLOSED_MESSAGE } from "@/lib/auth/access-policy";
 import { jsonError } from "@/lib/server/http";
 
 export async function GET() {
-  return jsonError(DISCORD_ONLY_MESSAGE, 403);
+  return jsonError(LINUXDO_CLOSED_MESSAGE, 403);
 }

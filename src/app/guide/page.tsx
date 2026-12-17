@@ -60,8 +60,8 @@ export default async function GuidePage() {
             </h2>
             <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[var(--ink-soft)]">
               <li>
-                <strong className="text-[var(--ink)]">Discord 一键登录：</strong>
-                加入指定社区 Discord 服务器后点击右上角登录即可使用，无需单独注册邮箱。
+                <strong className="text-[var(--ink)]">登录方式：</strong>
+                加入指定社区 Discord 服务器后可以直接用 Discord 登录；没有 Discord 的，用管理员给的邀请码注册邮箱账号，之后用邮箱和密码登录。
               </li>
               <li>
                 <strong className="text-[var(--ink)]">每日签到与兑换码：</strong>

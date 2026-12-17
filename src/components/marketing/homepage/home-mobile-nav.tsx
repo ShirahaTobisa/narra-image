@@ -71,7 +71,7 @@ export function HomeMobileNav({ currentUser, links, activeHref, checkInSummary }
               </div>
             ) : (
               <div className={styles.drawerGuest}>
-                <Link href="/login" prefetch={false} onClick={onClose} className={styles.login}>Discord 登录</Link>
+                <Link href="/login" prefetch={false} onClick={onClose} className={styles.login}>登录账号</Link>
               </div>
             )}
           </motion.div>

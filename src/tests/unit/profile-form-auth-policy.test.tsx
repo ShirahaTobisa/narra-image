@@ -29,7 +29,7 @@ describe("个人设置的 Discord 登录迁移", () => {
     render(profile("discord"));
     expect(screen.queryByRole("link", { name: "绑定 Discord" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "解绑" })).not.toBeInTheDocument();
-    expect(screen.getByText(/普通账号不能解绑 Discord/)).toBeInTheDocument();
+    expect(screen.getByText(/只能用 Discord 登录，不能解绑/)).toBeInTheDocument();
   });
 
   it("有密码恢复资格的管理员仍显示 Discord 解绑入口", () => {
@@ -37,12 +37,11 @@ describe("个人设置的 Discord 登录迁移", () => {
     expect(screen.getByRole("button", { name: "解绑" })).toBeInTheDocument();
   });
 
-  it("昵称只可在投稿时选择署名，邮箱不再被描述为普通账号登录凭证", () => {
+  it("昵称只可在投稿时选择署名，并说明邮箱密码登录适用的账号", () => {
     render(profile(null));
     expect(screen.getByText(/投稿默认匿名.*修改昵称不会改变已有投稿/)).toBeInTheDocument();
     expect(screen.getByText("投稿时可选择署名：旧昵称")).toBeInTheDocument();
-    expect(screen.getByText(/普通账号通过 Discord 登录/)).toBeInTheDocument();
-    expect(screen.queryByText(/邮箱为登录凭证/)).not.toBeInTheDocument();
+    expect(screen.getByText(/用邀请码注册的账号凭邮箱和密码登录/)).toBeInTheDocument();
     expect(screen.queryByText(/公开作品和首页画廊将优先展示昵称/)).not.toBeInTheDocument();
   });
 });
